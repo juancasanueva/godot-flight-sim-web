@@ -1,0 +1,78 @@
+# Skyline Flight website
+
+The showcase site for **Skyline Flight**, a desktop flight simulator built in Godot 4.8, with 18 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
+
+![An F-16 flying past the Golden Gate Bridge](src/assets/shots/hero-1730.jpg)
+
+All the footage on the page was recorded from the game:
+
+- **Opening:** scrolling flies an F-16 under the Golden Gate and into downtown, from dawn to night.
+- **Cities and cockpit:** full-screen video loops of the five cities and the F-16 cockpit.
+- **Hangar:** all 18 jets turn a full 360° by dragging or with a slider.
+- **Missions, controls and credits.**
+
+With reduced motion turned on, visitors get still pictures and can choose to play the videos. The page also works without JavaScript.
+
+## Run it
+
+You need Node.js 22.23.4 or newer and [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Then open <http://localhost:4321>.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the development server |
+| `pnpm check` | Checks the types in Astro and TypeScript files |
+| `pnpm build` | Builds the site into `dist/` |
+| `pnpm preview` | Serves the built site locally |
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `src/data/game.ts` | Cities, airports, aircraft, missions and controls |
+| `src/data/credits.ts` | Authors and licences of the models and map data |
+| `src/data/film.ts` | Frame counts of the footage and the clock in the opening |
+| `src/components/` | One component per section of the page |
+| `src/assets/shots/` | Still pictures |
+| `public/film/` | Opening frames, video loops and hangar turns (about 60 MB) |
+| `scripts/encode-film.mjs` | Turns raw game frames into the files above |
+
+The facts in `game.ts` come from the game's source code at commit `f042953`. Check them again when the game changes.
+
+## Update the footage
+
+The encoder needs `ffmpeg` with `libx264`. Give it a folder of raw frames, and optionally which parts to redo:
+
+```sh
+node scripts/encode-film.mjs <raw-folder>
+node scripts/encode-film.mjs <raw-folder> hero clips hangar
+```
+
+The raw folder must contain:
+
+| Folder | Frames |
+| --- | --- |
+| `hero`, `hero-m` | `000.jpg`… for the wide and tall opening, plus `m000.png`… with the jet alone on a transparent background |
+| `sf`, `nyc`, `paris`, `rio`, `cape`, `ck` | `000.jpg`… at 30 frames per second; `ck` is the cockpit |
+| `spin-<aircraft>` | `00.jpg`… for one full turn, for example `spin-falcon` |
+
+This also replaces the still pictures of the cities, cockpit and hangar. If the number of opening or hangar frames changes, update `src/data/film.ts`.
+
+The raw frames and the Godot script that records them are not in this repository.
+
+## Before publishing
+
+- Set `site` in `astro.config.mjs` to the site's address. Link previews have no picture without it.
+- Set `downloadUrl` in `src/data/game.ts` once the game has a download page. The main button then becomes "Download the game".
+
+## Credits and licences
+
+The aircraft and other models in the footage were made by third parties under Creative Commons licences. **Many of them, including the F-16, allow non-commercial use only.** The full list is on the site's credits page and in [`src/data/credits.ts`](src/data/credits.ts).
+
+This repository does not have a licence of its own yet.
