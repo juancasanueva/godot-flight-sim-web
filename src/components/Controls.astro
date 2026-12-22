@@ -1,0 +1,83 @@
+---
+import { controls, site } from '../data/game';
+---
+
+<section id="controls" aria-labelledby="controls-title">
+	<div class="wrap">
+		<div>
+			<h2 id="controls-title">Ten keys to get started</h2>
+			<p class="lede">
+				A mouse, gamepad or joystick works too. In the game, <kbd>F1</kbd> shows every control.
+			</p>
+			<h3>What you need</h3>
+			<p class="need">
+				A desktop computer with a graphics card that can run Godot’s Forward+ renderer.
+				{!site.downloadUrl && ' There is no public download yet.'}
+			</p>
+		</div>
+		<dl>
+			{
+				controls.map((control) => (
+					<div>
+						<dt>
+							{control.keys.map((key) => (
+								<kbd>{key}</kbd>
+							))}
+						</dt>
+						<dd>{control.action}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+</section>
+
+<style>
+	section {
+		padding-block: var(--section);
+		background: var(--ink);
+	}
+	.wrap {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 3rem clamp(2rem, 6vw, 6rem);
+	}
+	h3 {
+		margin-top: 2.5rem;
+	}
+	.need {
+		max-width: 48ch;
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+	}
+	dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem 2rem;
+		align-content: start;
+		margin: 0;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 5.6rem 1fr;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	dt {
+		display: flex;
+		gap: 0.35rem;
+	}
+	dd {
+		margin: 0;
+	}
+	@media (max-width: 64rem) {
+		dl {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 52rem) {
+		.wrap {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

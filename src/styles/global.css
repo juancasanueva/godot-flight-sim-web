@@ -1,0 +1,139 @@
+/* Colours come from the game: flight/hud.gd, flight/destinations/picker.gd and
+   flight/missions/board.gd. */
+:root {
+	/* Kept as a variable: the CSS minifier folds a literal view() into the animation
+	   shorthand, which browsers reject. */
+	--in-view: view();
+	--night: #081422;
+	--ink: #101b26;
+	--panel: #122539;
+	--panel-hover: #1d3249;
+	--line: #2a4256;
+	--border: #6c8296;
+	--gold: #ffbf52;
+	--text: #eef4f7;
+	--muted: #a6bbce;
+	--gutter: clamp(1.25rem, 5vw, 5rem);
+	--section: clamp(4.5rem, 10vw, 8.5rem);
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--night);
+	color: var(--text);
+	font-family: 'B612', system-ui, sans-serif;
+	line-height: 1.6;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	line-height: 1.12;
+	text-wrap: balance;
+}
+
+h2 {
+	font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+	letter-spacing: -0.02em;
+}
+
+h3 {
+	font-size: 1.35rem;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--gold);
+	text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 3px;
+}
+
+[id] {
+	scroll-margin-top: 1.5rem;
+}
+
+.wrap {
+	max-width: 1480px;
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.lede {
+	max-width: 58ch;
+	margin: 1.75rem 0 0;
+	color: var(--muted);
+	font-size: 1.1rem;
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+kbd {
+	display: inline-grid;
+	place-items: center;
+	min-width: 2.3em;
+	padding: 0.2em 0.5em;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: #22394b;
+	color: var(--text);
+	font: inherit;
+	font-size: 0.95em;
+	line-height: 1.5;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 52px;
+	padding: 0 1.7rem;
+	background: var(--gold);
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.button:hover {
+	background: #ffd183;
+}
+
+.button:focus-visible {
+	outline-color: var(--text);
+}

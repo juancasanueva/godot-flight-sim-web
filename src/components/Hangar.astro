@@ -1,0 +1,342 @@
+---
+import { Image } from 'astro:assets';
+import { aircraft } from '../data/game';
+import { shot } from '../data/shots';
+import { film, filmBase } from '../data/film';
+---
+
+<section id="hangar" aria-labelledby="hangar-title">
+	<div class="wrap">
+		<h2 id="hangar-title">Pick from {aircraft.length} jets</h2>
+		<p class="lede">
+			Choose your aircraft in the hangar, repaint it, and fit missiles, bombs and fuel tanks on the jets
+			that carry them outside.
+		</p>
+	</div>
+	<div class="bay" data-base={`${filmBase}/hangar`} data-count={film.spin}>
+		<div class="stage">
+			{
+				aircraft.map((jet, i) => (
+					<Image
+						src={shot(`hangar-${jet.id}`)}
+						alt={`${jet.label} ${jet.name} in the game’s hangar.`}
+						widths={[640, 1000, 1600]}
+						sizes="max(100vw, 124svh)"
+						quality={76}
+						loading="lazy"
+						class="jet"
+						data-jet={jet.id}
+						data-label={jet.label}
+						data-name={jet.name}
+						hidden={i > 0}
+					/>
+				))
+			}
+			<canvas aria-hidden="true"></canvas>
+			<p class="plate" aria-hidden="true"><b>{aircraft[0].label}</b><span>{aircraft[0].name}</span></p>
+			<label class="turn" hidden>
+				<span>Drag to turn</span>
+				<input type="range" min="0" max={film.spin - 1} value="0" step="1" aria-label="Turn the aircraft" />
+			</label>
+		</div>
+		<fieldset class="wrap">
+			<legend class="sr">Aircraft</legend>
+			{
+				aircraft.map((jet, i) => (
+					<label>
+						<input type="radio" name="jet" value={jet.id} checked={i === 0} />
+						<span>
+							<b>{jet.label}</b>
+							{jet.name}
+						</span>
+					</label>
+				))
+			}
+		</fieldset>
+	</div>
+</section>
+
+<script>
+	const bay = document.querySelector<HTMLElement>('.bay')!;
+	const stage = bay.querySelector<HTMLElement>('.stage')!;
+	const canvas = stage.querySelector('canvas')!;
+	const context = canvas.getContext('2d')!;
+	const plate = stage.querySelector<HTMLElement>('.plate')!;
+	const turn = stage.querySelector<HTMLElement>('.turn')!;
+	const slider = turn.querySelector('input')!;
+	const count = Number(bay.dataset.count);
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const reels = new Map<string, HTMLImageElement[]>();
+	let current = '';
+	let angle = 0; // in frames, unbounded
+	let velocity = 0;
+	let held = false;
+	let live = 0;
+	let seen = false;
+
+	const wrap = (n: number) => ((Math.round(n) % count) + count) % count;
+	const ready = () => reels.get(current);
+
+	const draw = () => {
+		const image = ready()?.[wrap(angle)];
+		if (!image) return;
+		if (canvas.width !== image.naturalWidth) {
+			canvas.width = image.naturalWidth;
+			canvas.height = image.naturalHeight;
+		}
+		context.drawImage(image, 0, 0);
+		canvas.classList.add('live');
+		slider.value = String(wrap(angle));
+	};
+
+	const step = () => {
+		live = 0;
+		if (!held) {
+			angle += velocity;
+			velocity *= 0.95;
+		}
+		draw();
+		if (!held && Math.abs(velocity) > 0.015) go();
+	};
+	const go = () => {
+		if (!live) live = requestAnimationFrame(step);
+	};
+
+	/** Shows the still at once, then swaps in the turntable when all its frames are ready. */
+	const show = async (id: string) => {
+		current = id;
+		canvas.classList.remove('live');
+		stage.querySelectorAll<HTMLElement>('[data-jet]').forEach((image) => {
+			image.hidden = image.dataset.jet !== id;
+			if (!image.hidden) {
+				plate.querySelector('b')!.textContent = image.dataset.label!;
+				plate.querySelector('span')!.textContent = image.dataset.name!;
+			}
+		});
+		if (!seen) return;
+		angle = 0;
+		velocity = 0;
+		if (!reels.has(id)) {
+			const images = await Promise.all(
+				Array.from({ length: count }, (_, i) => {
+					const image = new Image();
+					image.src = `${bay.dataset.base}/${id}/${String(i).padStart(2, '0')}.webp`;
+					return image.decode().then(
+						() => image,
+						() => undefined,
+					);
+				}),
+			);
+			if (images.some((image) => !image)) return;
+			reels.set(id, images as HTMLImageElement[]);
+		}
+		if (current !== id) return;
+		turn.hidden = false;
+		// A short swing on arrival shows that the aircraft turns.
+		if (!calm.matches) velocity = 0.95;
+		go();
+	};
+
+	bay.addEventListener('change', (event) => {
+		const input = event.target as HTMLInputElement;
+		if (input.name === 'jet') show(input.value);
+	});
+	slider.addEventListener('input', () => {
+		velocity = 0;
+		angle = Number(slider.value);
+		go();
+	});
+
+	let last = 0;
+	stage.addEventListener('pointerdown', (event) => {
+		if (!ready() || turn.contains(event.target as Node)) return;
+		held = true;
+		last = event.clientX;
+		velocity = 0;
+		stage.setPointerCapture(event.pointerId);
+		stage.classList.add('held');
+	});
+	stage.addEventListener('pointermove', (event) => {
+		if (!held) return;
+		const moved = ((event.clientX - last) / stage.clientWidth) * count * 0.9;
+		last = event.clientX;
+		angle += moved;
+		velocity = velocity * 0.6 + moved * 0.4;
+		go();
+	});
+	const drop = () => {
+		if (!held) return;
+		held = false;
+		stage.classList.remove('held');
+		if (calm.matches) velocity = 0;
+		go();
+	};
+	stage.addEventListener('pointerup', drop);
+	stage.addEventListener('pointercancel', drop);
+
+	// A browser can restore an earlier choice when the page is reloaded.
+	const chosen = () => bay.querySelector<HTMLInputElement>('input[name=jet]:checked')!.value;
+	show(chosen());
+	new IntersectionObserver(
+		([entry], observer) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			seen = true;
+			show(chosen());
+		},
+		{ rootMargin: '30% 0px' },
+	).observe(stage);
+</script>
+
+<style>
+	section {
+		padding-block: var(--section);
+	}
+	h2 {
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	.bay {
+		margin-top: 3rem;
+	}
+	.stage {
+		position: relative;
+		height: min(56.25vw, 82svh);
+		overflow: hidden;
+		background: var(--panel);
+		cursor: grab;
+		touch-action: pan-y;
+		user-select: none;
+	}
+	.stage:global(.held) {
+		cursor: grabbing;
+	}
+	.jet,
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		pointer-events: none;
+	}
+	.jet[hidden] {
+		display: none;
+	}
+	canvas {
+		visibility: hidden;
+	}
+	canvas:global(.live) {
+		visibility: visible;
+	}
+	.stage::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgb(8 20 34 / 0.85), transparent 38%);
+		pointer-events: none;
+	}
+	.plate {
+		position: absolute;
+		left: var(--gutter);
+		bottom: clamp(1rem, 3vw, 2.5rem);
+		z-index: 1;
+		display: grid;
+		margin: 0;
+		line-height: 1;
+		pointer-events: none;
+	}
+	.plate b {
+		font-size: clamp(2.6rem, 9vw, 9rem);
+		letter-spacing: -0.05em;
+		line-height: 0.9;
+	}
+	.plate span {
+		margin-top: 0.4rem;
+		color: var(--gold);
+		font-size: clamp(1rem, 1.8vw, 1.6rem);
+	}
+	.turn {
+		position: absolute;
+		right: var(--gutter);
+		bottom: clamp(1rem, 3vw, 2.5rem);
+		z-index: 1;
+		display: grid;
+		gap: 0.2rem;
+		width: clamp(8rem, 18vw, 16rem);
+	}
+	.turn[hidden] {
+		display: none;
+	}
+	.turn input {
+		width: 100%;
+		height: 44px;
+		margin: 0;
+		accent-color: var(--gold);
+		cursor: pointer;
+	}
+	fieldset {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		gap: 2px;
+		min-width: 0;
+		margin-top: 1.5rem;
+		padding-block: 0;
+		border: 0;
+	}
+	fieldset label {
+		position: relative;
+		cursor: pointer;
+	}
+	fieldset input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	fieldset label > span {
+		display: grid;
+		align-content: center;
+		height: 100%;
+		min-height: 60px;
+		padding: 0.45rem 0.9rem;
+		background: var(--panel);
+		color: var(--muted);
+		font-size: 0.9rem;
+		line-height: 1.35;
+	}
+	fieldset b {
+		color: var(--text);
+		font-size: 1rem;
+	}
+	fieldset label:hover > span {
+		background: var(--panel-hover);
+	}
+	fieldset input:checked + span,
+	fieldset input:checked + span b {
+		background: var(--gold);
+		color: var(--ink);
+	}
+	fieldset input:focus-visible + span {
+		position: relative;
+		z-index: 1;
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
+	}
+	@media (max-width: 60rem) {
+		/* Keep the aircraft in view while choosing from the list below it. */
+		.stage {
+			position: sticky;
+			top: 0;
+			z-index: 2;
+			height: max(56.25vw, 34svh);
+		}
+		fieldset {
+			grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+		}
+	}
+</style>

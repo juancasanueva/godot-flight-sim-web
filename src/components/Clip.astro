@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { shot } from '../data/shots';
+import { filmBase } from '../data/film';
+
+interface Props {
+	/** File name of the clip in public/film/clips and of its still. */
+	name: string;
+	still: string;
+	alt: string;
+	/** Horizontal focus, in percent, when a tall screen crops the sides. */
+	focus?: number;
+}
+const { name, still, alt, focus = 50 } = Astro.props;
+---
+
+<div class="clip" style={`--focus: ${focus}%`}>
+	<Image src={shot(still)} alt={alt} widths={[800, 1280, 1920]} sizes="max(100vw, 178svh)" quality={74} />
+	<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={`${filmBase}/clips/${name}.mp4`}></video>
+</div>
+
+<style>
+	.clip {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	.clip :global(img),
+	video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: var(--focus) 50%;
+	}
+	video {
+		opacity: 0;
+	}
+	video:global(.live) {
+		opacity: 1;
+	}
+</style>

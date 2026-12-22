@@ -1,0 +1,367 @@
+---
+import { site } from '../data/game';
+import { film, filmBase, heroClock } from '../data/film';
+
+const alt =
+	'An armed F-16 banking toward the Golden Gate Bridge at dawn, with the sun low over San Francisco Bay.';
+---
+
+<section class="hero" aria-labelledby="title" data-film={JSON.stringify({ ...film.hero, base: `${filmBase}/hero`, clock: heroClock })}>
+	<div class="stage">
+		<picture>
+			<source media="(max-aspect-ratio: 9/10)" srcset={`${filmBase}/hero/tall/000.webp`} width="720" height="1280" />
+			<img class="fill" src={`${filmBase}/hero/wide/000.webp`} width="1600" height="900" alt={alt} fetchpriority="high" />
+		</picture>
+		<canvas class="fill scene" aria-hidden="true"></canvas>
+		<div class="dusk"></div>
+		<h1 id="title">
+			<span>Skyline</span> <span>Flight</span>
+		</h1>
+		<picture>
+			<source media="(max-aspect-ratio: 9/10)" srcset={`${filmBase}/hero/tall/cut-000.webp`} width="720" height="1280" />
+			<img class="fill still-cut" src={`${filmBase}/hero/wide/cut-000.webp`} width="1600" height="900" alt="" fetchpriority="high" />
+		</picture>
+		<canvas class="fill cut" aria-hidden="true"></canvas>
+		<div class="shade"></div>
+		<div class="intro">
+			<p>Take a fighter jet over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.</p>
+			{
+				site.downloadUrl ? (
+					<a class="button" href={site.downloadUrl}>Download the game</a>
+				) : (
+					<a class="button" href="#cities">See the cities</a>
+				)
+			}
+		</div>
+		<p class="beat" data-from="0.21" data-to="0.38">Go under the Golden Gate.</p>
+		<p class="beat" data-from="0.42" data-to="0.64">Roll over the bay.</p>
+		<p class="beat" data-from="0.78" data-to="1.1">Reach downtown after dark.</p>
+		<div class="clock" aria-hidden="true">
+			<span class="time">07:00</span>
+			<span class="track"><i></i></span>
+			<span class="cue">Scroll to fly</span>
+		</div>
+	</div>
+</section>
+
+<script>
+	type Reel = { frames: number; cuts: number; width: number; height: number };
+	type Film = { wide: Reel; tall: Reel; base: string; clock: [number, number][] };
+
+	const hero = document.querySelector<HTMLElement>('.hero')!;
+	const film: Film = JSON.parse(hero.dataset.film!);
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const tall = matchMedia('(max-aspect-ratio: 9/10)');
+	const scene = hero.querySelector<HTMLCanvasElement>('.scene')!;
+	const cut = hero.querySelector<HTMLCanvasElement>('.cut')!;
+	const title = hero.querySelector<HTMLElement>('h1')!;
+	const dusk = hero.querySelector<HTMLElement>('.dusk')!;
+	const intro = hero.querySelector<HTMLElement>('.intro')!;
+	const time = hero.querySelector<HTMLElement>('.time')!;
+	const bar = hero.querySelector<HTMLElement>('.track i')!;
+	const cue = hero.querySelector<HTMLElement>('.cue')!;
+	const beats = [...hero.querySelectorAll<HTMLElement>('.beat')];
+
+	let kind: 'wide' | 'tall' = 'wide';
+	let frames: (HTMLImageElement | undefined)[] = [];
+	let cuts: (HTMLImageElement | undefined)[] = [];
+	let run = 0;
+	let shown = 0;
+	let drawn = '';
+	let cutShown = false;
+	let ticking = false;
+	const name = (i: number) => String(i).padStart(3, '0');
+
+	const fetchImage = (src: string) =>
+		new Promise<HTMLImageElement | undefined>((resolve) => {
+			const image = new Image();
+			image.onload = () => image.decode().then(() => resolve(image), () => resolve(image));
+			image.onerror = () => resolve(undefined);
+			image.src = src;
+		});
+
+	/** Coarse frames first, so the whole flight can be scrubbed early and then sharpens. */
+	const load = async () => {
+		const mine = ++run;
+		kind = tall.matches ? 'tall' : 'wide';
+		frames = [];
+		cuts = [];
+		drawn = '';
+		const reel = film[kind];
+		const base = `${film.base}/${kind}`;
+		const jobs: number[] = [];
+		// Visitors saving data get a coarser flight at about a sixth of the download.
+		const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+		for (const step of saving ? [12, 6] : [12, 6, 3, 1])
+			for (let i = 0; i < reel.frames; i += step) if (!jobs.includes(i)) jobs.push(i);
+		const worker = async () => {
+			while (jobs.length && mine === run) {
+				const i = jobs.shift()!;
+				const [frame, jet] = await Promise.all([
+					fetchImage(`${base}/${name(i)}.webp`),
+					i < reel.cuts ? fetchImage(`${base}/cut-${name(i)}.webp`) : undefined,
+				]);
+				if (mine !== run) return;
+				// The title passes behind the jet, so both layers must come from the same frame.
+				if (frame && (i >= reel.cuts || jet)) {
+					frames[i] = frame;
+					cuts[i] = jet;
+					wake();
+				}
+			}
+		};
+		await Promise.all(Array.from({ length: 6 }, worker));
+	};
+
+	const nearest = (wanted: number) => {
+		for (let d = 0; d < film[kind].frames; d++) {
+			if (frames[wanted - d]) return wanted - d;
+			if (frames[wanted + d]) return wanted + d;
+		}
+		return -1;
+	};
+
+	const paint = (canvas: HTMLCanvasElement, image?: HTMLImageElement) => {
+		const context = canvas.getContext('2d')!;
+		const { width, height } = canvas;
+		context.clearRect(0, 0, width, height);
+		if (!image) return;
+		const reel = film[kind];
+		const scale = Math.max(width / reel.width, height / reel.height);
+		const w = reel.width * scale;
+		const h = reel.height * scale;
+		// Matches object-position on the still image: 30% 50%.
+		context.drawImage(image, (width - w) * 0.3, (height - h) * 0.5, w, h);
+	};
+
+	const clamp = (n: number) => Math.min(1, Math.max(0, n));
+	const hourAt = (p: number) => {
+		const keys = film.clock;
+		const next = Math.max(1, keys.findIndex(([t]) => t >= p));
+		const [ta, a] = keys[next - 1];
+		const [tb, b] = keys[next];
+		return a + ((b - a) * (p - ta)) / (tb - ta);
+	};
+
+	const progress = () => {
+		const box = hero.getBoundingClientRect();
+		return clamp(-box.top / (box.height - innerHeight));
+	};
+
+	const render = (p: number) => {
+		const index = nearest(Math.round(p * (film[kind].frames - 1)));
+		const key = `${index}:${scene.width}x${scene.height}`;
+		if (index >= 0 && key !== drawn) {
+			paint(scene, frames[index]);
+			if (cuts[index] || cutShown) paint(cut, cuts[index]);
+			cutShown = Boolean(cuts[index]);
+			drawn = key;
+			hero.classList.add('rolling');
+		}
+		// The title leaves before the last cut-out frame is reached.
+		const leave = clamp((p - 0.03) / 0.17);
+		title.style.transform = `translate3d(0, ${-leave * 9}vh, 0) scale(${1 + leave * 0.35})`;
+		title.style.opacity = String(1 - clamp((leave - 0.45) / 0.5));
+		dusk.style.opacity = title.style.opacity;
+		intro.style.opacity = String(1 - clamp((p - 0.04) / 0.1));
+		intro.style.visibility = p > 0.14 ? 'hidden' : 'visible';
+		cue.style.opacity = String(1 - clamp(p / 0.06));
+		for (const beat of beats) {
+			const from = Number(beat.dataset.from);
+			const to = Number(beat.dataset.to);
+			const seen = clamp((p - from) / 0.04) * clamp((to - p) / 0.04);
+			beat.style.opacity = String(seen);
+			beat.style.transform = `translate3d(0, ${(1 - clamp((p - from) / 0.06)) * 3}rem, 0)`;
+		}
+		const minutes = Math.round((hourAt(p) * 60) / 5) * 5;
+		time.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+		bar.style.transform = `scaleX(${p})`;
+	};
+
+	const tick = () => {
+		const target = progress();
+		shown += (target - shown) * 0.16;
+		if (Math.abs(target - shown) < 0.0004) shown = target;
+		render(shown);
+		ticking = shown !== target;
+		if (ticking) requestAnimationFrame(tick);
+	};
+	const wake = () => {
+		if (ticking || calm.matches) return;
+		ticking = true;
+		requestAnimationFrame(tick);
+	};
+
+	const fit = () => {
+		// More pixels than the footage has would only slow the scrubbing down.
+		const reel = film[tall.matches ? 'tall' : 'wide'];
+		const ratio = Math.min(devicePixelRatio, Math.max(1, (reel.height * 1.15) / innerHeight));
+		for (const canvas of [scene, cut]) {
+			canvas.width = Math.round(canvas.clientWidth * ratio);
+			canvas.height = Math.round(canvas.clientHeight * ratio);
+		}
+		wake();
+	};
+
+	const start = () => {
+		hero.classList.toggle('fly', !calm.matches);
+		if (calm.matches) {
+			run++;
+			hero.classList.remove('rolling');
+			for (const node of [title, dusk, intro, ...beats]) node.removeAttribute('style');
+			return;
+		}
+		fit();
+		shown = progress();
+		load();
+	};
+
+	start();
+	addEventListener('scroll', wake, { passive: true });
+	addEventListener('resize', fit);
+	tall.addEventListener('change', start);
+	calm.addEventListener('change', start);
+</script>
+
+<style>
+	.stage {
+		position: relative;
+		height: 100vh;
+		height: 100svh;
+		min-height: 30rem;
+		overflow: hidden;
+		isolation: isolate;
+	}
+	.fill {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 30% 50%;
+	}
+	canvas {
+		visibility: hidden;
+	}
+	/* Only with JavaScript and motion allowed does the hero become a long scroll. */
+	.hero.fly {
+		height: 620vh;
+	}
+	.hero.fly .stage {
+		position: sticky;
+		top: 0;
+	}
+	.hero.rolling canvas {
+		visibility: visible;
+	}
+	.hero.rolling img {
+		visibility: hidden;
+	}
+	h1 {
+		position: absolute;
+		inset: 17svh 0 auto;
+		margin: 0;
+		text-align: center;
+		font-size: min(13.2vw, 34svh);
+		line-height: 0.86;
+		letter-spacing: -0.055em;
+		white-space: nowrap;
+		will-change: transform, opacity;
+	}
+	/* Tones the sky down behind the title only; the jet is drawn above it. */
+	.dusk {
+		position: absolute;
+		inset: 0 0 34%;
+		background: linear-gradient(to bottom, rgb(24 22 48 / 0.62), rgb(40 26 50 / 0.5) 60%, transparent);
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(to bottom, rgb(8 20 34 / 0.55), transparent 16%),
+			linear-gradient(to top, rgb(8 20 34 / 0.9), rgb(8 20 34 / 0.45) 22%, transparent 46%);
+	}
+	.intro,
+	.beat,
+	.clock {
+		position: absolute;
+		bottom: clamp(1.75rem, 5svh, 3.5rem);
+	}
+	.intro {
+		left: var(--gutter);
+		max-width: 30rem;
+	}
+	.intro p {
+		margin: 0 0 1.4rem;
+		font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+		line-height: 1.45;
+	}
+	.beat {
+		left: var(--gutter);
+		max-width: 11em;
+		margin: 0;
+		font-size: clamp(2.4rem, 6.4vw, 6rem);
+		font-weight: 700;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		text-wrap: balance;
+		opacity: 0;
+	}
+	.hero:not(.fly) .beat,
+	.hero:not(.fly) .clock {
+		display: none;
+	}
+	.clock {
+		right: var(--gutter);
+		display: grid;
+		justify-items: end;
+		gap: 0.6rem;
+	}
+	.time {
+		font-size: clamp(1.6rem, 3vw, 2.6rem);
+		font-weight: 700;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+	.track {
+		width: clamp(7rem, 16vw, 14rem);
+		height: 3px;
+		background: rgb(238 244 247 / 0.3);
+	}
+	.track i {
+		display: block;
+		height: 100%;
+		background: var(--gold);
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+	.cue {
+		font-size: 0.95rem;
+	}
+	@media (max-aspect-ratio: 9/10) {
+		h1 {
+			inset-block-start: max(7.5rem, 14svh);
+			font-size: 25vw;
+		}
+		h1 span {
+			display: block;
+		}
+		.intro {
+			right: var(--gutter);
+			bottom: 7.5rem;
+		}
+		.beat {
+			bottom: 7.5rem;
+		}
+		.clock {
+			left: var(--gutter);
+			grid-template-columns: auto 1fr auto;
+			align-items: center;
+			justify-items: stretch;
+			gap: 1rem;
+		}
+		.track {
+			width: auto;
+		}
+	}
+</style>

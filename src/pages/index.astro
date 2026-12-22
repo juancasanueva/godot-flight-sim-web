@@ -1,0 +1,30 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Cities from '../components/Cities.astro';
+import Cockpit from '../components/Cockpit.astro';
+import Hangar from '../components/Hangar.astro';
+import Missions from '../components/Missions.astro';
+import Controls from '../components/Controls.astro';
+import Playback from '../components/Playback.astro';
+import { site } from '../data/game';
+import { shot } from '../data/shots';
+
+const preview = await getImage({ src: shot('hero-1730'), width: 1200, format: 'jpg' });
+---
+
+<Base
+	title={`${site.name}: fly jets over five real cities`}
+	description={site.description}
+	image={preview.src}
+	overlay
+>
+	<Hero />
+	<Cities />
+	<Cockpit />
+	<Hangar />
+	<Missions />
+	<Controls />
+	<Playback />
+</Base>

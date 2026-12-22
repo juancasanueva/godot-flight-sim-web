@@ -1,0 +1,164 @@
+---
+import Clip from './Clip.astro';
+import { cities, type City } from '../data/game';
+
+const alt: Record<City['id'], string> = {
+	sf: 'An armed F/A-18F Super Hornet over downtown San Francisco.',
+	nyc: 'An armed F-15EX Eagle II near the Statue of Liberty, with Manhattan behind it.',
+	paris: 'A Typhoon over Paris at night, with the Eiffel Tower lit up ahead.',
+	rio: 'An armed Gripen passing Sugarloaf Mountain and Guanabara Bay.',
+	cape: 'An armed F-14 Tomcat approaching DHL Stadium, with cloud spilling over Table Mountain.',
+};
+
+/** Keeps the jet, or the Eiffel Tower, in frame on a phone. */
+const focus: Record<City['id'], number> = { sf: 88, nyc: 92, paris: 6, rio: 95, cape: 22 };
+---
+
+<section id="cities" aria-labelledby="cities-title">
+	<div class="wrap">
+		<h2 id="cities-title">Five cities to fly over</h2>
+		<p class="lede">
+			Each city is built from real map, terrain and imagery data, with its landmarks modelled in Blender.
+			All five work offline.
+		</p>
+	</div>
+	<ul>
+		{
+			cities.map((city) => (
+				<li id={city.id}>
+					<div class="card">
+						<Clip name={city.id} still={`city-${city.id}`} alt={alt[city.id]} focus={focus[city.id]} />
+						<div class="shade" />
+						<div class="text">
+							<h3>{city.name}</h3>
+							<div>
+								<p>{city.text}</p>
+								<p class="airports">
+									<span class="sr">Airports: </span>
+									{city.airports.map((airport, i) => (
+										<span>
+											<b>{airport.code}</b> {airport.name}
+											{i < city.airports.length - 1 && <span class="sr">, </span>}
+										</span>
+									))}
+								</p>
+							</div>
+						</div>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.wrap {
+		padding-block: var(--section) clamp(2.5rem, 5vw, 4rem);
+	}
+	#cities-title {
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+		max-width: 9em;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		position: relative;
+		height: 100vh;
+		height: 100svh;
+		min-height: 36rem;
+	}
+	.card {
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+		background: var(--night);
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgb(8 20 34 / 0.94), rgb(8 20 34 / 0.62) 26%, transparent 58%);
+	}
+	.text {
+		position: absolute;
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: 1fr minmax(18rem, 27rem);
+		align-items: end;
+		gap: 1rem clamp(2rem, 5vw, 5rem);
+		padding: 2rem var(--gutter) clamp(2rem, 5svh, 3.5rem);
+	}
+	h3 {
+		font-size: clamp(3.4rem, 11.5vw, 12rem);
+		letter-spacing: -0.055em;
+		line-height: 0.84;
+		text-wrap: balance;
+	}
+	.text p {
+		margin: 0;
+	}
+	.text .airports {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.2rem;
+		margin-top: 0.8rem;
+		color: #c3d3e0;
+		font-size: 0.95rem;
+	}
+	.airports b {
+		color: var(--gold);
+	}
+	@media (max-width: 60rem) {
+		.text {
+			grid-template-columns: 1fr;
+		}
+		h3 {
+			font-size: clamp(3.2rem, 17vw, 7rem);
+		}
+	}
+	/* On a phone the footage ends above the text, so more of it is visible. */
+	@media (max-aspect-ratio: 9/10) {
+		.card :global(.clip) {
+			bottom: 32%;
+		}
+		.shade {
+			background: linear-gradient(to top, var(--night) 32%, rgb(8 20 34 / 0.55) 44%, transparent 60%);
+		}
+	}
+	/* Each city holds while the next one slides over it. */
+	@media (prefers-reduced-motion: no-preference) and (min-height: 36rem) {
+		li {
+			position: sticky;
+			top: 0;
+		}
+		@supports (animation-timeline: view()) {
+			li:not(:first-child) .card {
+				animation: arrive linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 0% entry 100%;
+			}
+			li h3 {
+				animation: rise linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 20% entry 100%;
+			}
+		}
+	}
+	@keyframes arrive {
+		from {
+			clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%);
+		}
+		to {
+			clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+		}
+	}
+	@keyframes rise {
+		from {
+			transform: translate3d(0, 45%, 0);
+		}
+	}
+</style>

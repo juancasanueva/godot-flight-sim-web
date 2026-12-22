@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+	aircraftCredits,
+	dataCredits,
+	equipmentCredits,
+	licences,
+} from '../data/credits';
+import { site } from '../data/game';
+
+const groups = [
+	{ title: 'Aircraft models', items: aircraftCredits },
+	{ title: 'Ships, weapons and equipment', items: equipmentCredits },
+];
+---
+
+<Base title={`Credits | ${site.name}`} description={`The 3D models and map data used in ${site.name}.`}>
+	<article class="wrap">
+		<h1>Credits</h1>
+		<p class="lede">
+			{site.name} uses work shared by these artists and data providers. Most models were adapted for the
+			game: converted, repainted, or split into moving parts. Several licences allow noncommercial use
+			only.
+		</p>
+		{
+			groups.map((group) => (
+				<section>
+					<h2>{group.title}</h2>
+					<ul>
+						{group.items.map((item) => (
+							<li>
+								<p>
+									<a href={item.url}>{item.title}</a> by {item.author}
+								</p>
+								<p class="meta">
+									{item.usedFor}. <a href={licences[item.licence]}>{item.licence}</a>
+								</p>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+		<section>
+			<h2>Maps, terrain and imagery</h2>
+			<ul>
+				{
+					dataCredits.map((item) => (
+						<li>
+							<p>{item.url ? <a href={item.url}>{item.name}</a> : item.name}</p>
+							<p class="meta">
+								{item.usedFor}. {item.notice}
+							</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</article>
+</Base>
+
+<style>
+	article {
+		padding-block: clamp(2.5rem, 6vw, 5rem) var(--section);
+	}
+	h1 {
+		font-size: clamp(2.5rem, 6vw, 4.5rem);
+		letter-spacing: -0.03em;
+	}
+	section {
+		margin-top: 4rem;
+	}
+	h2 {
+		font-size: 1.7rem;
+	}
+	ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+		gap: 0 3rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		padding: 1rem 0;
+		border-top: 1px solid var(--line);
+		overflow-wrap: anywhere;
+	}
+	li p {
+		margin: 0;
+	}
+	.meta {
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.meta a {
+		color: inherit;
+	}
+</style>

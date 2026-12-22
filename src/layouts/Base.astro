@@ -1,0 +1,125 @@
+---
+import '@fontsource/b612/latin-400.css';
+import '@fontsource/b612/latin-700.css';
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import { site } from '../data/game';
+
+interface Props {
+	title: string;
+	description: string;
+	/** Absolute or root-relative preview image for shared links. */
+	image?: string;
+	/** Lays the header over the first section. */
+	overlay?: boolean;
+}
+
+const { title, description, image, overlay = false } = Astro.props;
+const preview = image && Astro.site ? new URL(image, Astro.site).href : undefined;
+const home = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#081422" />
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{preview && <meta property="og:image" content={preview} />}
+		{preview && <meta name="twitter:card" content="summary_large_image" />}
+		<link rel="icon" type="image/svg+xml" href={`${home.replace(/\/$/, '')}/favicon.svg`} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class:list={{ overlay }}>
+			<a class="brand" href={home}><Mark />{site.name}</a>
+			<nav aria-label="Main">
+				<a href={`${home}#cities`}>Cities</a>
+				<a href={`${home}#hangar`}>Hangar</a>
+				<a href={`${home}#missions`}>Missions</a>
+				<a href={`${home}#controls`}>Controls</a>
+			</nav>
+		</header>
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<footer>
+			<p>{site.name} is built with Godot 4.8.</p>
+			<p><a href={`${home.replace(/\/$/, '')}/credits/`}>Model and map credits</a></p>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.skip {
+		position: absolute;
+		left: 1rem;
+		top: -4rem;
+		z-index: 10;
+		padding: 0.75rem 1rem;
+		background: var(--gold);
+		color: var(--ink);
+	}
+	.skip:focus {
+		top: 1rem;
+	}
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 2rem;
+		padding: 0.5rem var(--gutter);
+	}
+	.overlay {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 4;
+	}
+	.overlay nav a {
+		color: var(--text);
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		min-height: 44px;
+		color: var(--text);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		gap: clamp(1rem, 3vw, 2rem);
+	}
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	nav a:hover {
+		color: var(--text);
+	}
+	main:focus {
+		outline: none;
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		padding: 2.5rem var(--gutter);
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+	}
+	footer p {
+		margin: 0;
+	}
+</style>

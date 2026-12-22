@@ -1,0 +1,75 @@
+// Turns raw frames recorded from the game into the web files in public/film and src/assets/shots.
+// Usage: node scripts/encode-film.mjs <raw folder> [hero|clips|hangar ...]
+// Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, ck, spin-<aircraft>.
+import { execFile } from 'node:child_process';
+import { mkdir, readdir } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import sharp from 'sharp';
+
+const run = promisify(execFile);
+const [raw, ...only] = process.argv.slice(2);
+if (!raw) throw new Error('Pass the folder with the raw frames.');
+const wants = (part) => only.length === 0 || only.includes(part);
+const out = path.resolve('public/film');
+const shots = path.resolve('src/assets/shots');
+const pad = (n, size) => String(n).padStart(size, '0');
+
+const pool = async (jobs) => {
+  await Promise.all(Array.from({ length: Math.max(2, availableParallelism() - 3) }, async () => {
+    while (jobs.length) await jobs.shift()();
+  }));
+};
+
+if (wants('hero')) {
+  for (const [from, to, width, height] of [['hero', 'wide', 1600, 900], ['hero-m', 'tall', 720, 1280]]) {
+    const dir = path.join(raw, from);
+    const target = path.join(out, 'hero', to);
+    await mkdir(target, { recursive: true });
+    const files = await readdir(dir);
+    await pool(files.map((file) => async () => {
+      const i = Number(file.match(/\d+/)[0]);
+      const frame = sharp(path.join(dir, `${pad(i, 3)}.jpg`)).resize(width, height);
+      if (!file.startsWith('m')) {
+        await frame.webp({ quality: i === 0 ? 80 : 48, effort: 6 }).toFile(path.join(target, `${pad(i, 3)}.webp`));
+        return;
+      }
+      // Keep the solid airframe and drop the translucent exhaust and light halos.
+      // Two passes, because sharp applies linear() before extractChannel() within one pipeline.
+      const matte = await sharp(path.join(dir, file)).extractChannel(3).png().toBuffer();
+      const alpha = await sharp(matte).linear(8, -1785).resize(width, height).toColourspace('b-w').toBuffer();
+      await sharp(await frame.toBuffer())
+        .joinChannel(alpha)
+        .webp({ quality: i === 0 ? 80 : 66, alphaQuality: 80, effort: 6 })
+        .toFile(path.join(target, `cut-${pad(i, 3)}.webp`));
+    }));
+  }
+}
+
+if (wants('clips')) {
+  await mkdir(path.join(out, 'clips'), { recursive: true });
+  for (const [from, name, still] of [['sf', 'sf', 'city-sf'], ['nyc', 'nyc', 'city-nyc'], ['paris', 'paris', 'city-paris'], ['rio', 'rio', 'city-rio'], ['cape', 'cape', 'city-cape'], ['ck', 'cockpit', 'cockpit-f16']]) {
+    const input = path.join(raw, from, '%03d.jpg');
+    const count = (await readdir(path.join(raw, from))).filter((file) => /^\d+\.jpg$/.test(file)).length;
+    const fade = 24;
+    // The last frames dissolve into the first ones, so the loop has no visible cut.
+    const loop = `[0:v]split[a][b];[a]trim=start_frame=${fade},setpts=PTS-STARTPTS[body];[b]trim=end_frame=${fade},setpts=PTS-STARTPTS[head];[body][head]xfade=transition=fade:duration=${fade / 30}:offset=${(count - 2 * fade) / 30},scale=1600:900:flags=lanczos,format=yuv420p[v]`;
+    await run('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', input, '-filter_complex', loop, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-movflags', '+faststart', path.join(out, 'clips', `${name}.mp4`)]);
+    await sharp(path.join(raw, from, `${pad(fade, 3)}.jpg`)).jpeg({ quality: 88 }).toFile(path.join(shots, `${still}.jpg`));
+  }
+}
+
+if (wants('hangar')) {
+  const jets = (await readdir(raw)).filter((name) => name.startsWith('spin-'));
+  for (const jet of jets) {
+    const id = jet.slice(5);
+    const target = path.join(out, 'hangar', id);
+    await mkdir(target, { recursive: true });
+    const files = await readdir(path.join(raw, jet));
+    await pool(files.map((file) => async () => {
+      await sharp(path.join(raw, jet, file)).resize(1280, 720).webp({ quality: 62, effort: 6 }).toFile(path.join(target, file.replace('.jpg', '.webp')));
+    }));
+    await sharp(path.join(raw, jet, '00.jpg')).jpeg({ quality: 88 }).toFile(path.join(shots, `hangar-${id}.jpg`));
+  }
+}

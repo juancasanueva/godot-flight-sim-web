@@ -1,0 +1,72 @@
+---
+import Clip from './Clip.astro';
+---
+
+<section aria-labelledby="cockpit-title">
+	<div class="window">
+		<Clip
+			name="cockpit"
+			still="cockpit-f16"
+			alt="Inside the F-16 cockpit: a green head-up display over the city, two screens and round backup gauges."
+		/>
+		<div class="shade"></div>
+		<h2 id="cockpit-title">Fly it from the F-16’s seat</h2>
+	</div>
+	<p class="wrap">
+		Press <kbd>I</kbd> to move inside. Speed, heading and altitude sit on the head-up display, and the radar
+		and moving map run on the screens below it.
+	</p>
+</section>
+
+<style>
+	section {
+		position: relative;
+		z-index: 1;
+		background: var(--night);
+	}
+	.window {
+		position: relative;
+		height: 100vh;
+		height: 100svh;
+		min-height: 30rem;
+		overflow: hidden;
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to bottom, rgb(8 20 34 / 0.75), transparent 45%);
+	}
+	h2 {
+		position: absolute;
+		inset: clamp(4.5rem, 9svh, 7rem) var(--gutter) auto;
+		font-size: clamp(2.6rem, 6.2vw, 7rem);
+		letter-spacing: -0.045em;
+		line-height: 0.92;
+		text-align: center;
+	}
+	p {
+		margin-block: 0;
+		padding-top: 2.5rem;
+		font-size: clamp(1.15rem, 2vw, 1.6rem);
+		line-height: 1.6;
+		text-align: center;
+		text-wrap: balance;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.window {
+				animation: open linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 10% entry 100%;
+			}
+		}
+	}
+	@keyframes open {
+		from {
+			clip-path: inset(18% 24% 0 24% round 2rem);
+		}
+		to {
+			clip-path: inset(0 0 0 0 round 0);
+		}
+	}
+</style>

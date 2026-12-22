@@ -1,0 +1,68 @@
+---
+// Plays the looping clips only while they are on screen, with one switch to stop them all.
+---
+
+<button type="button" class="playback" hidden>Pause video</button>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('.playback')!;
+	const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-src]')];
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const near = new Set<HTMLVideoElement>();
+	let paused = calm.matches;
+
+	const sync = () => {
+		for (const video of videos) {
+			if (near.has(video) && !paused) {
+				if (!video.src) {
+					video.src = video.dataset.src!;
+					video.addEventListener('playing', () => video.classList.add('live'), { once: true });
+				}
+				video.play().catch(() => {});
+			} else video.pause();
+		}
+		button.hidden = near.size === 0;
+		button.textContent = paused ? 'Play video' : 'Pause video';
+	};
+
+	const watch = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				const video = entry.target as HTMLVideoElement;
+				if (entry.isIntersecting) near.add(video);
+				else near.delete(video);
+			}
+			sync();
+		},
+		{ rootMargin: '10% 0px' },
+	);
+	videos.forEach((video) => watch.observe(video));
+	button.addEventListener('click', () => {
+		paused = !paused;
+		sync();
+	});
+	calm.addEventListener('change', () => {
+		paused = calm.matches;
+		sync();
+	});
+</script>
+
+<style>
+	button {
+		position: fixed;
+		right: var(--gutter);
+		top: 1rem;
+		z-index: 5;
+		min-height: 44px;
+		padding: 0 1.1rem;
+		border: 0;
+		background: rgb(8 20 34 / 0.82);
+		color: var(--text);
+		font: inherit;
+		font-size: 0.95rem;
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--panel-hover);
+	}
+</style>
