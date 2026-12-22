@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # local agent tooling
 .atl/
+
+# local Vercel settings and environment files
+.env*
+.vercel

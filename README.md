@@ -66,10 +66,13 @@ This also replaces the still pictures of the cities, cockpit and hangar. If the 
 
 The raw frames and the Godot script that records them are not in this repository.
 
-## Before publishing
+## Deploy
 
-- Set `site` in `astro.config.mjs` to the site's address. Link previews have no picture without it.
-- Set `downloadUrl` in `src/data/game.ts` once the game has a download page. The main button then becomes "Download the game".
+The site is live at <https://skyline-flight-web.vercel.app>. Every push to `main` deploys to production through the `skyline-flight-web` project on Vercel. If the address changes, update `site` in `astro.config.mjs`; link previews depend on it.
+
+## Add a download
+
+Set `downloadUrl` in `src/data/game.ts` once the game has a download page. The main button then becomes "Download the game".
 
 ## Credits and licences
 
