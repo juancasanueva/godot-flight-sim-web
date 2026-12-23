@@ -72,7 +72,7 @@ The site is live at <https://skyline-flight-web.vercel.app>. Every push to `main
 
 ## Add a download
 
-Set `downloadUrl` in `src/data/game.ts` once the game has a download page. The main button then becomes "Download the game".
+Set `downloadUrl` in `src/data/game.ts` once the game has a download page. A "Download the game" button then appears at the top of the page.
 
 ## Credits and licences
 
