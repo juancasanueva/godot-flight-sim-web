@@ -41,11 +41,21 @@ Then open <http://localhost:4321>.
 | `src/components/` | One component per section of the page |
 | `src/assets/shots/` | Still pictures |
 | `public/film/` | Opening frames, video loops and hangar turns (about 60 MB) |
+| `scripts/film-game.mjs` | Records raw frames from the game, using the shots in `scripts/film/shots.json` |
 | `scripts/encode-film.mjs` | Turns raw game frames into the files above |
 
 The facts in `game.ts` come from the game's source code at commit `f042953`. Check them again when the game changes.
 
 ## Update the footage
+
+Recording needs macOS, Godot 4.8 and a copy of the game, which is in a private repository. Name the shots to redo, or leave them out to record everything. For example, to redo only the cockpit:
+
+```sh
+node scripts/film-game.mjs <game-folder> <raw-folder> ck
+node scripts/encode-film.mjs <raw-folder> clips
+```
+
+It films a temporary copy, so the game folder and your saved progress stay untouched. It replaces any earlier frames of the same shot in the raw folder. Set `GODOT` if Godot is not in `/Applications`. Camera paths, aircraft and time of day are in `scripts/film/shots.json`.
 
 The encoder needs `ffmpeg` with `libx264`. Give it a folder of raw frames, and optionally which parts to redo:
 
@@ -54,7 +64,7 @@ node scripts/encode-film.mjs <raw-folder>
 node scripts/encode-film.mjs <raw-folder> hero clips hangar
 ```
 
-The raw folder must contain:
+City and cockpit clips without a raw folder keep their current files. The raw folder can contain:
 
 | Folder | Frames |
 | --- | --- |
@@ -64,7 +74,7 @@ The raw folder must contain:
 
 This also replaces the still pictures of the cities, cockpit and hangar. If the number of opening or hangar frames changes, update `src/data/film.ts`.
 
-The raw frames and the Godot script that records them are not in this repository.
+The raw frames are not in this repository.
 
 ## Deploy
 

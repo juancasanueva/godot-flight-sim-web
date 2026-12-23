@@ -1,0 +1,70 @@
+{
+  "hero": { "city": "sf", "width": 1920, "height": 1080, "fov": 50, "count": 144, "matte": 0.32, "fog": 1, "route": 0, "keys": [
+    {"t": 0, "p": [-1300, 200, -500], "hour": 7, "bank": -32, "cam": [13, 1, 17], "look": [-4, -3, -40]},
+    {"t": 0.16, "p": [-760, 120, -290], "hour": 8, "bank": -18, "cam": [9, 3, 22], "look": [-2, 0, -50]},
+    {"t": 0.32, "p": [-60, 46, -45], "hour": 10.5, "bank": 0, "cam": [0, 5, 27], "look": [0, 3, -60]},
+    {"t": 0.46, "p": [900, 75, 330], "hour": 13, "bank": 0, "cam": [-9, 4, 24], "look": [2, 2, -60]},
+    {"t": 0.6, "p": [2500, 170, 980], "hour": 16, "bank": 360, "cam": [-14, 3, 22], "look": [6, 1, -60]},
+    {"t": 0.76, "p": [4100, 280, 1650], "hour": 18, "bank": 360, "cam": [-8, 5, 25], "look": [4, -2, -60]},
+    {"t": 0.9, "p": [5000, 330, 2030], "hour": 20, "bank": 378, "cam": [6, 5, 26], "look": [-3, -6, -60]},
+    {"t": 1, "p": [5450, 345, 2240], "hour": 22.5, "bank": 385, "cam": [12, 5, 25], "look": [-5, -8, -60]}
+  ] },
+  "hero-m": { "city": "sf", "width": 900, "height": 1600, "fov": 50, "count": 96, "matte": 0.3, "fog": 1, "route": 0, "keys": [
+    {"t": 0, "p": [-1300, 200, -500], "hour": 7, "bank": -32, "cam": [3.9, 2.5, 27.2], "look": [-0.4, -2, -40]},
+    {"t": 0.16, "p": [-760, 120, -290], "hour": 8, "bank": -18, "cam": [2.7, 4.5, 35.2], "look": [-0.2, 1, -50]},
+    {"t": 0.32, "p": [-60, 46, -45], "hour": 10.5, "bank": 0, "cam": [0, 6.5, 43.2], "look": [0, 4, -60]},
+    {"t": 0.46, "p": [900, 75, 330], "hour": 13, "bank": 0, "cam": [-2.7, 5.5, 38.4], "look": [0.2, 3, -60]},
+    {"t": 0.6, "p": [2500, 170, 980], "hour": 16, "bank": 360, "cam": [-4.2, 4.5, 35.2], "look": [0.6, 2, -60]},
+    {"t": 0.76, "p": [4100, 280, 1650], "hour": 18, "bank": 360, "cam": [-2.4, 6.5, 40], "look": [0.4, -1, -60]},
+    {"t": 0.9, "p": [5000, 330, 2030], "hour": 20, "bank": 378, "cam": [1.8, 6.5, 41.6], "look": [-0.3, -5, -60]},
+    {"t": 1, "p": [5450, 345, 2240], "hour": 22.5, "bank": 385, "cam": [3.6, 6.5, 40], "look": [-0.5, -7, -60]}
+  ] },
+  "sf": { "city": "sf", "width": 1920, "height": 1080, "route": 1, "aircraft": "Hornet", "hour": 16.8, "fog": 0, "fov": 50, "relative": 1, "count": 240, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": 32, "cam": [-17, 1, 25], "look": [9, 1, -40]},
+    {"t": 0.5, "p": [0, -10, -425], "bank": 20, "cam": [-21, 5, 17], "look": [9, 1, -40]},
+    {"t": 1, "p": [0, -20, -850], "bank": 32, "cam": [-17, 1, 25], "look": [9, 1, -40]}
+  ] },
+  "nyc": { "city": "nyc", "width": 1920, "height": 1080, "pos": [-4150, 170, 3400, 47], "aircraft": "Eagle", "hour": 16.5, "fog": 0, "fov": 50, "relative": 1, "count": 240, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": 32, "cam": [-17, 1, 25], "look": [9, 1, -40]},
+    {"t": 0.5, "p": [28, 5, -375], "bank": 20, "cam": [-22, 4, 16], "look": [9, 1, -40]},
+    {"t": 1, "p": [70, 10, -750], "bank": 32, "cam": [-17, 1, 25], "look": [9, 1, -40]}
+  ] },
+  "paris": { "city": "paris", "width": 1920, "height": 1080, "route": 0, "aircraft": "Typhoon", "hour": 23, "fog": 0, "fov": 50, "relative": 1, "count": 240, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": 32, "cam": [-17, 1, 24], "look": [9, 1, -40]},
+    {"t": 0.5, "p": [24, 0, -425], "bank": 20, "cam": [-20, 4, 17], "look": [9, 1, -40]},
+    {"t": 1, "p": [60, 0, -850], "bank": 32, "cam": [-17, 1, 24], "look": [9, 1, -40]}
+  ] },
+  "rio": { "city": "rio", "width": 1920, "height": 1080, "route": 1, "aircraft": "Gripen", "hour": 16.5, "fog": 0, "fov": 50, "relative": 1, "count": 240, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": 32, "cam": [-14, 1, 19], "look": [5, 1, -40]},
+    {"t": 0.5, "p": [24, 10, -400], "bank": 20, "cam": [-17, 4, 13], "look": [5, 1, -40]},
+    {"t": 1, "p": [60, 20, -800], "bank": 32, "cam": [-14, 1, 19], "look": [5, 1, -40]}
+  ] },
+  "cape": { "city": "cape", "width": 1920, "height": 1080, "route": 0, "aircraft": "Tomcat", "hour": 16.5, "fog": 0, "fov": 50, "relative": 1, "count": 240, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -32, "cam": [19, 1, 27], "look": [-11, 0, -40]},
+    {"t": 0.5, "p": [-16, 0, -425], "bank": -20, "cam": [24, 5, 17], "look": [-11, 0, -40]},
+    {"t": 1, "p": [-40, 0, -850], "bank": -32, "cam": [19, 1, 27], "look": [-11, 0, -40]}
+  ] },
+  "ck": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "route": 1, "hour": 8.5, "fog": 0, "relative": 1, "count": 240, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "spin-falcon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Falcon", "count": 36, "steps": 4 },
+  "spin-hornet": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Hornet", "count": 36, "steps": 4 },
+  "spin-eagle": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Eagle", "count": 36, "steps": 4 },
+  "spin-strike": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Strike", "count": 36, "steps": 4 },
+  "spin-tomcat": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Tomcat", "count": 36, "steps": 4 },
+  "spin-flanker": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Flanker", "count": 36, "steps": 4 },
+  "spin-barak": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Barak", "count": 36, "steps": 4 },
+  "spin-fulcrum": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Fulcrum", "count": 36, "steps": 4 },
+  "spin-flagon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Flagon", "count": 36, "steps": 4 },
+  "spin-warthog": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Warthog", "count": 36, "steps": 4 },
+  "spin-raptor": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Raptor", "count": 36, "steps": 4 },
+  "spin-felon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Felon", "count": 36, "steps": 4 },
+  "spin-lightning": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Lightning", "count": 36, "steps": 4 },
+  "spin-widow": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Widow", "count": 36, "steps": 4 },
+  "spin-kurnass": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Kurnass", "count": 36, "steps": 4 },
+  "spin-gripen": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Gripen", "count": 36, "steps": 4 },
+  "spin-typhoon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Typhoon", "count": 36, "steps": 4 },
+  "spin-mirage": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Mirage", "count": 36, "steps": 4 }
+}
