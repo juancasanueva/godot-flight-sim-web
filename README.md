@@ -8,7 +8,7 @@ All the footage on the page was recorded from the game:
 
 - **Opening:** scrolling flies an F-16 under the Golden Gate and into downtown, from dawn to night.
 - **Cities:** full-screen video loops of the five cities.
-- **Cockpits:** a video loop from the pilot's seat of 15 jets. The F-16 and Barak II share one.
+- **Cockpits:** a video loop from the pilot's seat of 16 jets. The F-16 and Barak II share one.
 - **Hangar:** all 18 jets turn a full 360° by dragging or with a slider.
 - **Missions, controls and credits.**
 

@@ -176,6 +176,10 @@ export const cockpits: Cockpit[] = [
     jets: ['typhoon'],
     text: 'Three large displays, and keys whose words change with the page.',
   },
+  {
+    jets: ['mirage'],
+    text: 'A green radar display among round dials on a black panel, with its labels in French.',
+  },
 ];
 
 /** Briefing text is verbatim from the in-game mission board. */

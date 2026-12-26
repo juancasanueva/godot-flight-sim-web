@@ -114,6 +114,11 @@
     {"t": 0.5, "p": [40, 0, -450], "bank": 12},
     {"t": 1, "p": [0, 0, -900], "bank": -14}
   ] },
+  "ck-mirage": { "city": "paris", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Mirage", "route": 0, "hour": 13, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
   "spin-falcon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Falcon", "count": 36, "steps": 4 },
   "spin-hornet": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Hornet", "count": 36, "steps": 4 },
   "spin-eagle": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Eagle", "count": 36, "steps": 4 },
