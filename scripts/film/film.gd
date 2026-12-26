@@ -315,12 +315,18 @@ func spin(s: Dictionary) -> void:
 	orbiter.lens = rad_to_deg(2.0 * atan(half * 1.1 / 16.5))
 	print("Saved orbit ", s.aircraft, " ", orbiter.arm.length(), " ", orbiter.lens)
 	orbiter.on = true
+	# The scissor lift stands outside the circle, where the camera passes behind it.
+	var lift: Node3D = room.stage.service.platform.get_parent()
+	var aside := (lift.global_position - orbiter.focus) * Vector3(1, 0, 1)
 	var count := int(s.count)
 	for i in count:
 		orbiter.angle = TAU * i / count
+		var side := orbiter.arm.rotated(Vector3.UP, orbiter.angle) * Vector3(1, 0, 1)
+		lift.visible = side.normalized().dot(aside.normalized()) < .6
 		for k in int(s.steps):
 			await process_frame
 		await RenderingServer.frame_post_draw
 		room.screen.get_texture().get_image().save_jpg(s.dir + "/%02d.jpg" % i, .96)
+	lift.show()
 	orbiter.on = false
 	print("Saved spin ", s.dir)
