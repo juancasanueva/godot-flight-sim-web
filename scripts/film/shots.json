@@ -44,7 +44,72 @@
     {"t": 0.5, "p": [-16, 0, -425], "bank": -20, "cam": [24, 5, 17], "look": [-11, 0, -40]},
     {"t": 1, "p": [-40, 0, -850], "bank": -32, "cam": [19, 1, 27], "look": [-11, 0, -40]}
   ] },
-  "ck": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "route": 1, "hour": 8.5, "fog": 0, "relative": 1, "count": 240, "sharp": 1, "half": 1, "keys": [
+  "ck-falcon": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Falcon", "route": 1, "hour": 8.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-hornet": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Hornet", "route": 1, "hour": 16.8, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-eagle": { "city": "nyc", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Eagle", "pos": [-4150, 170, 3400, 47], "hour": 16.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-strike": { "city": "nyc", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Strike", "pos": [-4150, 170, 3400, 47], "hour": 22.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-tomcat": { "city": "cape", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Tomcat", "route": 0, "hour": 16.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-flanker": { "city": "paris", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Flanker", "route": 0, "hour": 9, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-fulcrum": { "city": "rio", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Fulcrum", "route": 1, "hour": 12, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-warthog": { "city": "cape", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Warthog", "route": 0, "hour": 10, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-raptor": { "city": "nyc", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Raptor", "pos": [-4150, 170, 3400, 47], "hour": 9, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-felon": { "city": "paris", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Felon", "route": 0, "hour": 16.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-lightning": { "city": "rio", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Lightning", "route": 1, "hour": 16.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-kurnass": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Kurnass", "route": 1, "hour": 12, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-gripen": { "city": "rio", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Gripen", "route": 1, "hour": 9, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
+  "ck-typhoon": { "city": "paris", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Typhoon", "route": 0, "hour": 23, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
     {"t": 0, "p": [0, 0, 0], "bank": -14},
     {"t": 0.5, "p": [40, 0, -450], "bank": 12},
     {"t": 1, "p": [0, 0, -900], "bank": -14}

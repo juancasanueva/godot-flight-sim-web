@@ -112,6 +112,72 @@ export const aircraft: Aircraft[] = [
   { id: 'mirage', label: 'M-2000', name: 'Mirage 2000' },
 ];
 
+export interface Cockpit {
+  /** Aircraft whose seat this is. The first one is in the footage. */
+  jets: string[];
+  text: string;
+}
+
+/** The modelled cockpits, from flight/cockpit/README.md. The other jets share a plain panel. */
+export const cockpits: Cockpit[] = [
+  {
+    jets: ['falcon', 'barak'],
+    text: 'A clear bubble canopy with no frame in front. The F-16C Barak II has the same cockpit.',
+  },
+  {
+    jets: ['hornet'],
+    text: 'Three displays, a touchscreen under the head-up display, and three bent mirrors around the bow.',
+  },
+  {
+    jets: ['eagle'],
+    text: 'One touch display from side to side. Click to split it into two, five or eight windows.',
+  },
+  {
+    jets: ['strike'],
+    text: 'A green display on each side, a color one between your knees, and round standby dials.',
+  },
+  {
+    jets: ['tomcat'],
+    text: 'Two green displays, one above the other, with round dials and engine tapes on a pale panel.',
+  },
+  {
+    jets: ['flanker'],
+    text: 'Two wide displays in blue enamel, with Russian symbols and metric units.',
+  },
+  {
+    jets: ['fulcrum'],
+    text: 'Round dials and tapes on a bright green panel, a small map screen and a tall column of warning lights.',
+  },
+  {
+    jets: ['warthog'],
+    text: 'A row of large bolts across the bow, two color displays and round gauges for both engines.',
+  },
+  {
+    jets: ['raptor'],
+    text: 'One piece of glass, with no frame and no mirrors, over three large displays.',
+  },
+  {
+    jets: ['felon'],
+    text: 'One display across the whole teal panel, and a second one with green keys above it.',
+  },
+  {
+    jets: ['lightning'],
+    text: 'No head-up display. Speed, height and targets appear in the pilot’s helmet.',
+  },
+  {
+    jets: ['kurnass'],
+    text: 'A round radar scope under a hood, a gunsight glass above it, and worn black and grey panels.',
+  },
+  {
+    jets: ['gripen'],
+    text: 'Three tall displays, with the moving map in the middle, right behind the stick.',
+  },
+  {
+    jets: ['typhoon'],
+    text: 'Three large displays, and keys whose words change with the page.',
+  },
+];
+
 /** Briefing text is verbatim from the in-game mission board. */
 export const missions = [
   {

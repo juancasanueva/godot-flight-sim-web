@@ -1,6 +1,6 @@
 // Turns raw frames recorded from the game into the web files in public/film and src/assets/shots.
 // Usage: node scripts/encode-film.mjs <raw folder> [hero|clips|hangar ...]
-// Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, ck, spin-<aircraft>.
+// Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, ck-<aircraft>, spin-<aircraft>.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir } from 'node:fs/promises';
@@ -50,9 +50,11 @@ if (wants('hero')) {
 
 if (wants('clips')) {
   await mkdir(path.join(out, 'clips'), { recursive: true });
-  for (const [from, name, still] of [['sf', 'sf', 'city-sf'], ['nyc', 'nyc', 'city-nyc'], ['paris', 'paris', 'city-paris'], ['rio', 'rio', 'city-rio'], ['cape', 'cape', 'city-cape'], ['ck', 'cockpit', 'cockpit-f16']]) {
-    // A clip without new frames keeps the files it has.
-    if (!existsSync(path.join(raw, from))) continue;
+  // A clip without new frames keeps the files it has.
+  const cities = ['sf', 'nyc', 'paris', 'rio', 'cape'].filter((id) => existsSync(path.join(raw, id)));
+  const cockpits = (await readdir(raw)).filter((name) => name.startsWith('ck-')).map((name) => name.slice(3));
+  const clips = [...cities.map((id) => [id, id, `city-${id}`]), ...cockpits.map((id) => [`ck-${id}`, `cockpit-${id}`, `cockpit-${id}`])];
+  for (const [from, name, still] of clips) {
     const input = path.join(raw, from, '%03d.jpg');
     const count = (await readdir(path.join(raw, from))).filter((file) => /^\d+\.jpg$/.test(file)).length;
     const fade = 24;

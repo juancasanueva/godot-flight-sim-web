@@ -7,7 +7,8 @@ The showcase site for **Skyline Flight**, a desktop flight simulator built in Go
 All the footage on the page was recorded from the game:
 
 - **Opening:** scrolling flies an F-16 under the Golden Gate and into downtown, from dawn to night.
-- **Cities and cockpit:** full-screen video loops of the five cities and the F-16 cockpit.
+- **Cities:** full-screen video loops of the five cities.
+- **Cockpits:** a video loop from the pilot's seat of 15 jets. The F-16 and Barak II share one.
 - **Hangar:** all 18 jets turn a full 360° by dragging or with a slider.
 - **Missions, controls and credits.**
 
@@ -35,12 +36,12 @@ Then open <http://localhost:4321>.
 
 | Path | Contents |
 | --- | --- |
-| `src/data/game.ts` | Cities, airports, aircraft, missions and controls |
+| `src/data/game.ts` | Cities, airports, aircraft, cockpits, missions and controls |
 | `src/data/credits.ts` | Authors and licences of the models and map data |
 | `src/data/film.ts` | Frame counts of the footage and the clock in the opening |
 | `src/components/` | One component per section of the page |
 | `src/assets/shots/` | Still pictures |
-| `public/film/` | Opening frames, video loops and hangar turns (about 60 MB) |
+| `public/film/` | Opening frames, video loops and hangar turns (about 100 MB) |
 | `scripts/film-game.mjs` | Records raw frames from the game, using the shots in `scripts/film/shots.json` |
 | `scripts/encode-film.mjs` | Turns raw game frames into the files above |
 
@@ -48,10 +49,10 @@ The facts in `game.ts` come from the game's source code at commit `f042953`. Che
 
 ## Update the footage
 
-Recording needs macOS, Godot 4.8 and a copy of the game, which is in a private repository. Name the shots to redo, or leave them out to record everything. For example, to redo only the cockpit:
+Recording needs macOS, Godot 4.8 and a copy of the game, which is in a private repository. Name the shots to redo, or leave them out to record everything. For example, to redo only the F-14 cockpit:
 
 ```sh
-node scripts/film-game.mjs <game-folder> <raw-folder> ck
+node scripts/film-game.mjs <game-folder> <raw-folder> ck-tomcat
 node scripts/encode-film.mjs <raw-folder> clips
 ```
 
@@ -69,10 +70,11 @@ City and cockpit clips without a raw folder keep their current files. The raw fo
 | Folder | Frames |
 | --- | --- |
 | `hero`, `hero-m` | `000.jpg`… for the wide and tall opening, plus `m000.png`… with the jet alone on a transparent background |
-| `sf`, `nyc`, `paris`, `rio`, `cape`, `ck` | `000.jpg`… at 30 frames per second; `ck` is the cockpit |
+| `sf`, `nyc`, `paris`, `rio`, `cape` | `000.jpg`… at 30 frames per second, for the cities |
+| `ck-<aircraft>` | `000.jpg`… at 30 frames per second, for the cockpits, for example `ck-falcon` |
 | `spin-<aircraft>` | `00.jpg`… for one full turn, for example `spin-falcon` |
 
-This also replaces the still pictures of the cities, cockpit and hangar. If the number of opening or hangar frames changes, update `src/data/film.ts`.
+This also replaces the still pictures of the cities, cockpits and hangar. If the number of opening or hangar frames changes, update `src/data/film.ts`.
 
 The raw frames are not in this repository.
 

@@ -1,56 +1,214 @@
 ---
+import { Image } from 'astro:assets';
 import Clip from './Clip.astro';
+import { aircraft, cockpits } from '../data/game';
+import { shot } from '../data/shots';
+
+const seats = cockpits.map(({ jets, text }) => {
+	const jet = aircraft.find(({ id }) => id === jets[0]);
+	if (!jet) throw new Error(`Unknown aircraft: ${jets[0]}`);
+	return { ...jet, text, still: `cockpit-${jet.id}` };
+});
+const count = cockpits.flatMap(({ jets }) => jets).length;
 ---
 
-<section aria-labelledby="cockpit-title">
-	<div class="window">
-		<Clip
-			name="cockpit"
-			still="cockpit-f16"
-			alt="Inside the F-16 cockpit: a green head-up display over the city, two screens and round backup gauges."
-		/>
-		<div class="shade"></div>
-		<h2 id="cockpit-title">Fly it from the F-16’s seat</h2>
+<section id="cockpits" aria-labelledby="cockpits-title">
+	<div class="wrap">
+		<h2 id="cockpits-title">Take the pilot’s seat in {count} jets</h2>
+		<p class="lede">
+			Press <kbd>I</kbd> to move inside. The dials, displays and mirrors follow your flight, and you can
+			click the switches.
+		</p>
 	</div>
-	<p class="wrap">
-		Press <kbd>I</kbd> to move inside. Speed, heading and altitude sit on the head-up display, and the radar
-		and moving map run on the screens below it.
-	</p>
+	<div class="cabin">
+		<div class="window">
+			{
+				seats.map((seat, i) => (
+					<div data-seat={seat.id} hidden={i > 0}>
+						<Clip name={seat.still} still={seat.still} alt={`Inside the ${seat.label} ${seat.name}, in flight.`} />
+					</div>
+				))
+			}
+		</div>
+		<div class="about" aria-live="polite">
+			{
+				seats.map((seat, i) => (
+					<p data-seat={seat.id} hidden={i > 0}>
+						<b>{seat.label}</b>
+						<span>{seat.text}</span>
+					</p>
+				))
+			}
+		</div>
+		<fieldset>
+			<legend class="sr">Cockpit</legend>
+			{
+				seats.map((seat, i) => (
+					<label>
+						<input type="radio" name="seat" value={seat.id} checked={i === 0} aria-label={`${seat.label} ${seat.name}`} />
+						<Image src={shot(seat.still)} alt="" widths={[200, 400]} sizes="(max-width: 75rem) 9rem, 7vw" quality={70} />
+						<span aria-hidden="true">{seat.label}</span>
+					</label>
+				))
+			}
+		</fieldset>
+	</div>
 </section>
+
+<script>
+	const cabin = document.querySelector<HTMLElement>('.cabin')!;
+	const rail = cabin.querySelector('fieldset')!;
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	let current = '';
+
+	/** Keeps the old cockpit on screen until the picture of the new one is ready. Its clip starts by itself. */
+	const show = async (input: HTMLInputElement) => {
+		const id = (current = input.value);
+		const still = cabin.querySelector<HTMLImageElement>(`.window [data-seat="${id}"] img`)!;
+		still.loading = 'eager';
+		await still.decode().catch(() => {});
+		if (current !== id) return;
+		cabin.querySelectorAll<HTMLElement>('[data-seat]').forEach((part) => {
+			part.hidden = part.dataset.seat !== id;
+		});
+	};
+
+	/** Brings a choice into the middle of the rail without moving the page. */
+	const center = (input: HTMLInputElement, behavior: ScrollBehavior) => {
+		const label = input.parentElement!;
+		rail.scrollTo({ left: label.offsetLeft - (rail.clientWidth - label.clientWidth) / 2, behavior });
+	};
+
+	cabin.addEventListener('change', (event) => {
+		const input = event.target as HTMLInputElement;
+		show(input);
+		center(input, calm.matches ? 'instant' : 'smooth');
+	});
+
+	// A browser can restore an earlier choice when the page is reloaded.
+	const chosen = cabin.querySelector<HTMLInputElement>('input:checked')!;
+	if (!chosen.defaultChecked) {
+		show(chosen);
+		center(chosen, 'instant');
+	}
+</script>
 
 <style>
 	section {
 		position: relative;
 		z-index: 1;
+		padding-top: var(--section);
 		background: var(--night);
+	}
+	h2 {
+		max-width: 11em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	.cabin {
+		margin-top: 3rem;
 	}
 	.window {
 		position: relative;
-		height: 100vh;
-		height: 100svh;
-		min-height: 30rem;
+		/* Leaves room for the text and the rail, so a choice and its cockpit share one screen. */
+		height: clamp(22rem, 100svh - 13.5rem, 56.25vw);
 		overflow: hidden;
+		background: var(--panel);
 	}
-	.shade {
+	.cabin [data-seat][hidden] {
+		display: none;
+	}
+	.about {
+		padding: 1.25rem var(--gutter);
+	}
+	.about p {
+		display: flex;
+		align-items: baseline;
+		gap: 0.3rem 1.5rem;
+		margin: 0;
+		line-height: 1.5;
+	}
+	.about b {
+		flex: none;
+		font-size: clamp(1.8rem, 3vw, 2.6rem);
+		letter-spacing: -0.04em;
+		line-height: 1;
+	}
+	fieldset {
+		position: relative;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(9rem, 1fr);
+		gap: 2px;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	label {
+		position: relative;
+		display: block;
+		background: var(--panel);
+		cursor: pointer;
+	}
+	input {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(to bottom, rgb(8 20 34 / 0.75), transparent 45%);
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
 	}
-	h2 {
-		position: absolute;
-		inset: clamp(4.5rem, 9svh, 7rem) var(--gutter) auto;
-		font-size: clamp(2.6rem, 6.2vw, 7rem);
-		letter-spacing: -0.045em;
-		line-height: 0.92;
-		text-align: center;
+	label :global(img) {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		opacity: 0.62;
 	}
-	p {
-		margin-block: 0;
-		padding-top: 2.5rem;
-		font-size: clamp(1.15rem, 2vw, 1.6rem);
-		line-height: 1.6;
-		text-align: center;
-		text-wrap: balance;
+	label > span {
+		display: block;
+		padding: 0.5rem 0.7rem;
+		color: var(--text);
+		font-size: 0.95rem;
+		font-weight: 700;
+		line-height: 1.35;
+		white-space: nowrap;
+	}
+	label:hover {
+		background: var(--panel-hover);
+	}
+	label:hover :global(img),
+	input:checked + :global(img) {
+		opacity: 1;
+	}
+	input:checked ~ span {
+		background: var(--gold);
+		color: var(--ink);
+	}
+	label:has(:focus-visible) {
+		outline: 3px solid var(--text);
+		outline-offset: -3px;
+		z-index: 1;
+	}
+	@media (min-width: 75rem) {
+		fieldset {
+			grid-auto-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 60rem) {
+		.window {
+			height: min(100vw, 62svh);
+		}
+		.about p {
+			flex-direction: column;
+			/* The longest text sets the height, so the rail stays put. */
+			min-height: 8rem;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		@supports (animation-timeline: view()) {

@@ -1,6 +1,6 @@
 // Records raw frames from the game for encode-film.mjs.
 // Usage: node scripts/film-game.mjs <game folder> <raw folder> [shot ...]
-// Shots are the names in film/shots.json: hero, hero-m, sf, nyc, paris, rio, cape, ck, spin-<aircraft>.
+// Shots are the names in film/shots.json: hero, hero-m, sf, nyc, paris, rio, cape, ck-<aircraft>, spin-<aircraft>.
 // It works on a temporary copy with its own HOME, so the game folder and saved progress stay untouched.
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -55,6 +55,8 @@ try {
     const frames = (await readdir(dir)).filter((file) => /^\d+\.jpg$/.test(file)).length;
     if (frames !== shot.count) throw new Error(`${name}: ${frames} of ${shot.count} frames\n${log.slice(-3000)}`);
     console.log(`${name}: ${frames} frames`);
+    // A busy graphics card can leave black frames in a shot that is otherwise complete.
+    if (log.includes('timeout waiting for fence')) console.warn(`${name}: the graphics card stalled. Look for black frames, or record it again with nothing else running.`);
   }
 } finally {
   await rm(work, { recursive: true, force: true });
