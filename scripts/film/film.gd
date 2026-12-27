@@ -165,6 +165,8 @@ func run() -> void:
 			"ejection": await ejection(shot)
 			"crew": await crew(shot)
 			"joystick": await joystick(shot)
+			"war": await war_page(shot)
+			"sortie": await sortie(shot)
 			_: await film(shot)
 	viewport.queue_free()
 	await process_frame
@@ -305,7 +307,7 @@ func pose(s: Dictionary, t: float, base: Vector3, turn: Basis) -> void:
 		var sky = game.weather
 		sky.set_hour(sky.solar_clock(track(s.keys, "hour", t, false).x))
 		game.sync_lights()
-	if s.mode != "cockpit":
+	if s.mode not in ["cockpit", "sortie"]:
 		var frame := Basis(Vector3.UP, plane.yaw)
 		game.camera.global_position = plane.position + frame * track(s.keys, "cam", t, true)
 		game.camera.look_at(plane.position + frame * track(s.keys, "look", t, true), Vector3.UP)
@@ -523,3 +525,166 @@ func joystick(s: Dictionary) -> void:
 	await settle(int(s.frames))
 	await snap(viewport, s, 0)
 	print("Saved joystick ", s.dir)
+
+# A war of the campaign, always the same one for a seed, after so many minutes. The player's squadron flies `aircraft`.
+func campaign(s: Dictionary):
+	var command = game.missions.campaign
+	var war = load("res://flight/campaign/war.gd").new()
+	war.begin(int(s.skill), s.aircraft, int(s.seed))
+	command.war = war
+	command.sortie.order(war)
+	command.sortie.seed = int(s.seed)
+	for i in int(float(s.minutes) * 60 / war.TICK):
+		war.run(war.TICK)
+	return command
+
+# A flight of the player's squadron with the player in it, at its take-off.
+func ordered(war, task: String, target: String, jets: int):
+	var Theatre = load("res://flight/campaign/theatre.gd")
+	var Roster = load("res://flight/campaign/roster.gd")
+	var made = load("res://flight/campaign/staff.gd").order(war, {"task": Roster.TASKS.find(task), "what": "work", "at": Theatre.place(target).at,
+		"target": Theatre.index(target), "squadron": war.squadrons[0].id, "jets": jets, "leave": war.clock + 600, "helpers": []})
+	if made is String:
+		push_error("The staff refuses: " + made)
+		return null
+	var flight = war.flight(made.flights[0])
+	flight.seat = 0
+	for i in 200:
+		if war.run(war.TICK):
+			break
+	return flight
+
+const PACE := 220.0 # Metres per second.
+
+# The pages of the campaign. `page` is map, plan or debrief; `room` is the size that the page is laid out for.
+func war_page(s: Dictionary) -> void:
+	var command = campaign(s)
+	var screen = command.screen
+	viewport.size_2d_override = Vector2i(s.room[0], s.room[1])
+	viewport.size_2d_override_stretch = true
+	screen.open(command.war)
+	match s.page:
+		"map":
+			screen.show_panel(false)
+			if s.has("view"):
+				screen.map.look(Rect2(s.view[0], s.view[1], s.view[2], s.view[3]), true)
+			screen.speed = int(s.speed)
+		"plan":
+			screen.plan("work", load("res://flight/campaign/theatre.gd").index(s.target))
+			screen.map.show_route(screen.panel.plan.points, true)
+		"debrief":
+			flown(s, command)
+	for i in int(s.frames):
+		await process_frame
+	for i in int(s.count):
+		await snap(viewport, s, i)
+	print("Saved war ", s.dir, " ", command.war.clock)
+
+# A whole sortie before the report: out along the route, `bombs` on what stands at the target, and back to the runway
+# it came from. The game opens the debriefing itself once the jet stands still.
+func flown(s: Dictionary, command) -> void:
+	var flight = ordered(command.war, s.task, s.target, int(s.jets))
+	command.screen.fly.emit(flight.id, 0)
+	game.set_physics_process(false)
+	var sortie = command.sortie
+	var code: String = game.runway.code
+	var home := Vector2(game.plane.position.x, game.plane.position.z)
+	var place := func(at: Vector2, yaw: float) -> void:
+		game.plane.position = Vector3(at.x, maxf(0, game.bay.height_at(at.x, at.y)) + float(s.high), at.y)
+		game.plane.yaw = yaw
+		game.plane.pitch = 0
+		game.plane.roll = 0
+		game.plane.speed = PACE
+		sortie.hull = sortie.Hull.new() # They do shoot back.
+		game._physics_process(1.0 / 60)
+	var fly := func(way: Array) -> void:
+		for i in range(1, way.size()):
+			var leg: Vector2 = way[i] - way[i - 1]
+			for k in int(leg.length() / PACE * 60):
+				place.call(way[i - 1] + leg.normalized() * k * PACE / 60, atan2(-leg.x, -leg.y))
+	var goal: int = flight.route.find_custom(func(p) -> bool: return p.name == "Target")
+	var way: Array = [home] + flight.route.slice(1, goal + 1).map(func(p) -> Vector2: return p.at)
+	game.runway.reset()
+	fly.call(way)
+	for bomb in int(s.bombs):
+		for stand in sortie.ground.sites[command.war.package(flight.package).target]:
+			if stand.destroyed == INF and not game.cannon.missiles.pending(stand):
+				game.cannon.missiles.launch(stand, game.cannon.rounds.elapsed, game.jet.transform, sortie.STORES["GBU-24"])
+				break
+		for k in 60 * 40: # Once round the target before the next one.
+			var turn := TAU * k / 2400
+			place.call(way[-1] + (Vector2.from_angle(turn) - Vector2.RIGHT) * PACE * 40 / TAU, PI - turn)
+	way.reverse()
+	fly.call(way)
+	game.runway.start(game.plane, false, game.runway._fields.find_custom(func(f) -> bool: return f.code == code))
+	game.runway.landed = true
+	for k in 60 * 8:
+		game.plane.speed = 0
+		game.plane.throttle = 0
+		game._physics_process(1.0 / 60)
+	print(command.screen.debriefing.report)
+
+# Flies the jet of a sortie along `keys` and drops its weapons on time, while the armies around it do as they like.
+class Raid extends Node:
+	var film
+	var game
+	var shot: Dictionary
+	var base: Vector3
+	var t := 0.0 # Seconds of the clip.
+	var on := false
+	var _next := 0
+	func _init() -> void:
+		process_physics_priority = -10
+		process_priority = 1000
+	# The game lowers the wheels of whoever flies low near a runway.
+	func _process(_dt: float) -> void:
+		var trim = game.effects.trim
+		trim.extension = 0
+		trim.gear.hide()
+		if trim.closed_covers:
+			trim.closed_covers.show()
+	func _physics_process(dt: float) -> void:
+		var sortie = game.missions.campaign.sortie
+		sortie.hull = sortie.Hull.new() # They do shoot back.
+		film.pose(shot, t / float(shot.seconds), base, Basis.IDENTITY)
+		if not on: # Nobody fires while the scene is still being put up.
+			sortie.threats.reset()
+			return
+		t += dt
+		while _next < shot.fire.size() and t >= float(shot.fire[_next][0]):
+			var aim := base + Vector3(shot.fire[_next][1], 0, shot.fire[_next][2])
+			var stands: Array = sortie.ground.about(aim, 400, 0).filter(func(s) -> bool: return not game.cannon.missiles.pending(s))
+			game.cannon.missiles.launch(stands[0], game.cannon.rounds.elapsed, game.jet.transform, sortie.STORES[shot.store])
+			_next += 1
+
+# An attack on the ground in the middle of the war. `at` is the middle of the scene; the keys of the jet and the
+# camera are metres from there, east, up and south.
+func sortie(s: Dictionary) -> void:
+	var command = campaign(s)
+	var flight = ordered(command.war, s.task, s.target, 2)
+	command.screen.fly.emit(flight.id, 0)
+	game.runway.reset()
+	light(s)
+	game.show_hud = false
+	if veil == null:
+		veil = Veil.new()
+		veil.game = game
+		game.add_child(veil)
+	var raid := Raid.new()
+	raid.film = self
+	raid.game = game
+	raid.shot = s
+	raid.base = Vector3(s.at[0], maxf(0, game.bay.height_at(s.at[0], s.at[1])), s.at[1])
+	game.add_child(raid)
+	var rig := Rig.new()
+	rig.camera = game.camera
+	rig.lens = float(s.fov)
+	rig.place = func() -> Array:
+		return [raid.base + Vector3(s.eye[0], s.eye[1], s.eye[2]), raid.base + Vector3(s.look[0], s.look[1], s.look[2])]
+	game.add_child(rig)
+	game.set_physics_process(true)
+	await settle(int(s.frames))
+	raid.on = true
+	for i in int(s.count):
+		await snap(viewport, s, i)
+	print("Saved sortie ", s.dir, " kills ", command.sortie.ground.kills.map(func(k): return k.title), " state ", game.state)

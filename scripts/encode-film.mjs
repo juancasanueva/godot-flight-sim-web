@@ -1,7 +1,7 @@
 // Turns raw frames recorded from the game into the web files in public/film and src/assets/shots.
 // Usage: node scripts/encode-film.mjs <raw folder> [hero|clips|stills|hangar ...]
 // Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, dogfight, ejection, crew,
-// joystick, hero-1730, ck-<aircraft>, spin-<aircraft>.
+// joystick, campaign, sortie, campaign-plan, campaign-debrief, hero-1730, ck-<aircraft>, spin-<aircraft>.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
@@ -54,7 +54,7 @@ if (wants('clips')) {
   await mkdir(path.join(out, 'clips'), { recursive: true });
   // A clip without new frames keeps the files it has.
   const cities = ['sf', 'nyc', 'paris', 'rio', 'cape'].filter((id) => existsSync(path.join(raw, id)));
-  const scenes = ['dogfight', 'ejection', 'crew'].filter((id) => existsSync(path.join(raw, id)));
+  const scenes = ['dogfight', 'ejection', 'crew', 'campaign', 'sortie'].filter((id) => existsSync(path.join(raw, id)));
   const cockpits = (await readdir(raw)).filter((name) => name.startsWith('ck-')).map((name) => name.slice(3));
   const clips = [...cities.map((id) => [id, id, `city-${id}`]), ...scenes.map((id) => [id, id, id]), ...cockpits.map((id) => [`ck-${id}`, `cockpit-${id}`, `cockpit-${id}`])];
   for (const [from, name, still] of clips) {
@@ -70,7 +70,7 @@ if (wants('clips')) {
 }
 
 if (wants('stills')) {
-  for (const id of ['joystick', 'hero-1730'].filter((id) => existsSync(path.join(raw, id)))) {
+  for (const id of ['joystick', 'campaign-plan', 'campaign-debrief', 'hero-1730'].filter((id) => existsSync(path.join(raw, id)))) {
     await sharp(path.join(raw, id, '000.jpg')).jpeg({ quality: 88 }).toFile(path.join(shots, `${id}.jpg`));
   }
 }

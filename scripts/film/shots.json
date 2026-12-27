@@ -53,6 +53,12 @@
     {"t": 1, "cam": [4.4, -0.55, 8.7], "look": [3.35, -0.8, 1]}
   ] },
   "joystick": { "city": "sf", "width": 1920, "height": 1080, "mode": "joystick", "hour": 17.5, "axes": [0.45, -0.35, -0.4], "button": 0, "frames": 90, "count": 1 },
+  "campaign": { "city": "sf", "width": 1920, "height": 1080, "mode": "war", "page": "map", "aircraft": "Falcon", "skill": 1, "seed": 7, "minutes": 740, "room": [1600, 900], "speed": 120, "steps": 2, "frames": 15, "count": 240, "view": [-4000, 3500, 24000, 25500], "still": 90 },
+  "sortie": { "city": "sf", "width": 1920, "height": 1080, "mode": "sortie", "aircraft": "Falcon", "skill": 1, "seed": 7, "minutes": 2, "task": "STRIKE", "target": "south", "hour": 16.5, "fog": 0, "frames": 1300, "seconds": 8, "count": 240, "store": "AGM-65", "fov": 37, "at": [9800, 21640], "eye": [-84, 14, 72], "look": [4, 17, 3], "still": 124,
+    "keys": [{ "t": 0, "p": [790, 105, -370], "bank": 0 }, { "t": 0.35, "p": [260, 52, -120], "bank": 0 }, { "t": 0.51, "p": [14, 35, -4], "bank": 4 }, { "t": 0.6, "p": [-120, 48, -30], "bank": 40 }, { "t": 1, "p": [-620, 190, -360], "bank": 60 }],
+    "fire": [[0.7, -10, -19], [1.4, -7, 9], [2.1, 33, 46]] },
+  "campaign-plan": { "city": "sf", "width": 1920, "height": 1080, "mode": "war", "page": "plan", "target": "ksql", "aircraft": "Falcon", "skill": 1, "seed": 7, "minutes": 100, "room": [1600, 900], "frames": 60, "count": 1 },
+  "campaign-debrief": { "city": "sf", "width": 1920, "height": 1080, "mode": "war", "page": "debrief", "aircraft": "Falcon", "skill": 1, "seed": 7, "minutes": 100, "room": [1600, 900], "task": "OCA", "target": "ksfo", "jets": 2, "high": 900, "bombs": 4, "frames": 60, "count": 1 },
   "hero-1730": { "city": "sf", "width": 2560, "height": 1440, "aircraft": "Falcon", "hour": 17.5, "route": 0, "relative": 1, "sharp": 1, "count": 1, "keys": [
     {"t": 0, "p": [0, 0, 0], "bank": 15, "cam": [21.2, 3.5, 11.8], "look": [-18.3, 0.5, -32.4]},
     {"t": 1, "p": [0, 0, -20], "bank": 15, "cam": [21.2, 3.5, 11.8], "look": [-18.3, 0.5, -32.4]}
