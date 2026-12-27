@@ -38,3 +38,5 @@ Game (never modify, never run in place): `/Users/juancasanueva/programming/godot
 - L7: Published to `main` at `b1ed0df` with the user's approval, then verified independently: S1-S8 pass. Two lines of S2 and S4 were imprecise and are corrected: lost vehicles, batteries and aircraft are replaced over time, not only repaired (`C/war.gd:362-383`, `C/land.gd` `refit`), and support flights and flights already out have no seats (`C/screen/facts.gd:53-56`).
 - L8 (user, verbatim): "the Mirage 2000 now has weapons, so I total war it can be used for any type of missions. Change that in the page"
 - L9: Game commits `f29ec07..bc9afbb` arm the Mirage 2000. It still cannot fly suppression of air defences (skill 0 on radars, held by the game's `tests/campaign_air.gd`), so the page names that exception. The dogfight line about an unarmed Mirage is gone, and its two weapon models are credited.
+- L10 (user, verbatim): "I have updated the repo. and yes, redo the Mirage 200 hangar with weapons"
+- L11: The Mirage 2000 hangar turn is filmed again at game commit `bc9afbb` (36 frames, `spin-mirage`) and shows the jet with the game's default load. No other jet's pictures changed.
