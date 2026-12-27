@@ -118,7 +118,7 @@ export interface Cockpit {
   text: string;
 }
 
-/** The modelled cockpits, from flight/cockpit/README.md. The other jets share a plain panel. */
+/** The cockpits, from flight/cockpit/README.md. Every aircraft is in one of them. */
 export const cockpits: Cockpit[] = [
   {
     jets: ['falcon', 'barak'],
@@ -183,6 +183,10 @@ export const cockpits: Cockpit[] = [
   {
     jets: ['flagon'],
     text: 'An oval windscreen, a gunsight that hangs from the bow, and a radar scope deep in a rubber hood.',
+  },
+  {
+    jets: ['widow'],
+    text: 'A pale blue-grey panel with two color displays, amber lines between them and a touchscreen behind the stick.',
   },
 ];
 
