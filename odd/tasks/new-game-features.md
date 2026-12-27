@@ -19,9 +19,9 @@ Game (never modify, never run in place): `/Users/juancasanueva/programming/godot
 
 ## Tasks
 
-- [ ] T1 Record and encode the footage: S9, filming part of S11. Route: worker. Commit: pending
-- [ ] T2 Page text, sections, controls, credits: S1-S8, S10, S11. Route: worker. Commit: pending
-- [ ] T3 Put both together, check in a browser at desktop and phone sizes: S1-S11. Route: inline. Commit: pending
+- [x] T1 Record and encode the footage: S9, filming part of S11. Route: worker. Commit: a8e28d9
+- [x] T2 Page text, sections, controls, credits: S1-S8, S10, S11. Route: worker. Commit: 3168282
+- [x] T3 Put both together, check in a browser at desktop and phone sizes: S1-S11. Route: inline. Commit: 3168282 (README and media in a8e28d9)
 
 ## Log
 
@@ -32,3 +32,4 @@ Game (never modify, never run in place): `/Users/juancasanueva/programming/godot
 - L4: T2 returned: check and build pass in a temporary copy with placeholder media; browser checks clean at 1440, 820, 390, 320, reduced motion and no JS. Parent corrected "Every hit costs power" to "Heavy damage costs power" (`hull.gd` power() is full above 70 health). T2 stays open until the page builds with the real footage.
 - L5: T2 delivered; builds with placeholder media. Fact check of all new copy against `8e7c7ee`: five claims corrected (Mirage 2000 is unarmed; `P` opens photo mode and `J` saves; crew bodies use recorded movement but hands and eyes are animated by code; pilots show in the hangar after `U`; the ring names switches, not displays). "Scanned" (S4) is left out of the page: only a code comment supports it.
 - L6: T1 delivered: `dogfight`, `ejection`, `crew` clips and stills, `joystick` still, new `hero-1730`. T3: focus 40/47/54, alt text matched to the footage, README recording commands added. `astro check` 0 errors, build 2 pages; headless Chrome at 1440, 820, 390 and 320 px: no overflow, no console or network errors, all three clips play.
+- L7: Slice boundary: a8e28d9 holds the filming scripts, media and README; 3168282 holds the page. Not pushed: `main` deploys the live site, so publishing is the user's decision.
