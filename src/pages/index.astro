@@ -6,6 +6,8 @@ import Cities from '../components/Cities.astro';
 import Cockpit from '../components/Cockpit.astro';
 import Hangar from '../components/Hangar.astro';
 import Missions from '../components/Missions.astro';
+import Dogfight from '../components/Dogfight.astro';
+import Ejection from '../components/Ejection.astro';
 import Controls from '../components/Controls.astro';
 import Playback from '../components/Playback.astro';
 import { site } from '../data/game';
@@ -25,6 +27,8 @@ const preview = await getImage({ src: shot('hero-1730'), width: 1200, format: 'j
 	<Cockpit />
 	<Hangar />
 	<Missions />
+	<Dogfight />
+	<Ejection />
 	<Controls />
 	<Playback />
 </Base>

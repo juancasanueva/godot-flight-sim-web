@@ -1,14 +1,16 @@
 /**
- * Facts about the game, taken from its source at commit f042953.
+ * Facts about the game, taken from its source at commit 8e7c7ee.
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
- * flight/missions/board.gd (missions), flight/main.gd (light and weather).
+ * flight/missions/board.gd (missions), flight/dogfight/ and flight/ejection/ (combat),
+ * flight/director/service.gd (ground crew), flight/controls.gd (keys),
+ * flight/main.gd (light and weather).
  */
 
 export const site = {
   name: 'Skyline Flight',
   description:
-    'A desktop flight simulator with 18 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. Built in Godot 4.8 and playable offline.',
+    'Fly and fight in 18 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A desktop flight simulator built in Godot 4.8, playable offline.',
   /** Set this to a public download page to switch on the download button. */
   downloadUrl: null as string | null,
 };
@@ -31,7 +33,7 @@ export const cities: City[] = [
     id: 'sf',
     name: 'San Francisco',
     region: 'California, United States',
-    text: 'Fly under the Golden Gate, follow the cable cars downtown, or launch from an aircraft carrier west of the bridge. All five missions are set here.',
+    text: 'Fly under the Golden Gate, follow the cable cars downtown, or launch from an aircraft carrier west of the bridge. All six missions can be flown here, five of them only here.',
     airports: [
       { code: 'KSFO', name: 'San Francisco' },
       { code: 'KOAK', name: 'Oakland' },
@@ -221,6 +223,28 @@ export const missions = [
     brief:
       'Defend San Francisco alone against Russian forces. Destroy 16 Su-35s, 24 tanks and 8 ships in 12 minutes.',
   },
+  {
+    name: 'Dogfight',
+    kind: 'Air combat',
+    brief:
+      'Shoot down four enemy fighters that hunt you. Better pilots turn harder and earn a better medal.',
+  },
+];
+
+/** The enemy pilots of the Dogfight, from flight/dogfight/pilots.gd. */
+export const pilots = [
+  { name: 'Rookies', jet: 'MiG-29', medal: 'bronze' },
+  { name: 'Veterans', jet: 'Su-35', medal: 'silver' },
+  { name: 'Aces', jet: 'Su-57', medal: 'gold' },
+] as const;
+
+/** Ground crew in the hangar, from flight/director/crew.gd and service.gd. */
+export const crew = [
+  { role: 'Marshaller', job: 'Waves the jet ahead with two lit wands.' },
+  { role: 'Inspector', job: 'Checks the jet with a clipboard and pen.' },
+  { role: 'Mechanic', job: 'Works on the right main wheel with a wrench.' },
+  { role: 'Driver', job: 'Sits at the wheel of the tow tractor.' },
+  { role: 'Fitter', job: 'Works on a valve at the bench.' },
 ];
 
 /** The four times of day the game steps through with U. */
@@ -231,15 +255,60 @@ export const lights = [
   { id: '2300', time: '23:00' },
 ] as const;
 
-export const controls = [
-  { keys: ['W', 'S'], action: 'Throttle up and down' },
-  { keys: ['←', '→'], action: 'Bank and turn' },
-  { keys: ['↓', '↑'], action: 'Pull up and dive' },
-  { keys: ['Q', 'E'], action: 'Turn without banking' },
-  { keys: ['I'], action: 'Step into the cockpit' },
-  { keys: ['U'], action: 'Change the time of day' },
-  { keys: ['B'], action: 'Change the weather' },
-  { keys: ['M'], action: 'Open the flight map' },
-  { keys: ['L'], action: 'Replay the last 20 seconds' },
-  { keys: ['P'], action: 'Take a photo' },
+export interface Control {
+  /** Alternatives, or a combination such as `Shift+X`. */
+  keys: string[];
+  action: string;
+}
+
+export const controls: { title: string; items: Control[] }[] = [
+  {
+    title: 'Fly',
+    items: [
+      { keys: ['W', 'S'], action: 'Throttle up and down' },
+      { keys: ['←', '→'], action: 'Bank and turn' },
+      { keys: ['↓', '↑'], action: 'Pull up and dive' },
+      { keys: ['Q', 'E'], action: 'Turn without banking' },
+      { keys: ['Backspace'], action: 'Hold to eject' },
+    ],
+  },
+  {
+    title: 'Fight',
+    items: [
+      { keys: ['Space'], action: 'Fire the gun or a missile' },
+      { keys: ['Z'], action: 'Change weapon' },
+      { keys: ['T'], action: 'Next target' },
+      { keys: ['X'], action: 'Flares, in the Dogfight' },
+      { keys: ['Shift+X'], action: 'Chaff, in the Dogfight' },
+    ],
+  },
+  {
+    title: 'Cockpit',
+    items: [
+      { keys: ['I'], action: 'Step into the cockpit' },
+      { keys: ['J'], action: 'Lean in to the panel' },
+      { keys: ['-', '='], action: 'Change the display page' },
+    ],
+  },
+  {
+    title: 'World and settings',
+    items: [
+      { keys: ['U'], action: 'Change the time of day' },
+      { keys: ['B'], action: 'Change the weather' },
+      { keys: ['M'], action: 'Open the flight map' },
+      { keys: ['L'], action: 'Replay the last 20 seconds' },
+      { keys: ['P'], action: 'Photo mode, where J saves the picture' },
+      { keys: ['F2'], action: 'Settings and joystick' },
+    ],
+  },
+];
+
+/** What you can do in every cockpit, from flight/cockpit/README.md. Without keys, it is a click. */
+export const cockpitControls: { keys?: string[]; action: string }[] = [
+  { action: 'Set switches and use the displays in flight. Point at a switch and a ring shows its name.' },
+  {
+    keys: ['J'],
+    action: 'Lean in to read the panel, and back. If you steer with the mouse, this frees it for the switches.',
+  },
+  { keys: ['-', '='], action: 'Change the page on a display, for example from the radar to the map.' },
 ];

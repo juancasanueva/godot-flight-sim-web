@@ -1,11 +1,14 @@
 ---
+import { Image } from 'astro:assets';
+import Keys from './Keys.astro';
 import { controls, site } from '../data/game';
+import { shot } from '../data/shots';
 ---
 
 <section id="controls" aria-labelledby="controls-title">
 	<div class="wrap">
 		<div>
-			<h2 id="controls-title">Ten keys to get started</h2>
+			<h2 id="controls-title">Keys to get started</h2>
 			<p class="lede">
 				A mouse, gamepad or joystick works too. In the game, <kbd>F1</kbd> shows every control.
 			</p>
@@ -15,20 +18,42 @@ import { controls, site } from '../data/game';
 				{!site.downloadUrl && ' There is no public download yet.'}
 			</p>
 		</div>
-		<dl>
+		<div class="groups">
 			{
-				controls.map((control) => (
+				controls.map((group) => (
 					<div>
-						<dt>
-							{control.keys.map((key) => (
-								<kbd>{key}</kbd>
+						<h3>{group.title}</h3>
+						<dl>
+							{group.items.map((control) => (
+								<div>
+									<dt>
+										<Keys keys={control.keys} />
+									</dt>
+									<dd>{control.action}</dd>
+								</div>
 							))}
-						</dt>
-						<dd>{control.action}</dd>
+						</dl>
 					</div>
 				))
 			}
-		</dl>
+		</div>
+	</div>
+	<div class="wrap stick">
+		<div>
+			<h3>Set up your stick</h3>
+			<p>
+				Press <Keys keys={['F2']} /> and open the Joystick tab. It shows a 3D picture of your stick or gamepad
+				that moves as you move the real one.
+			</p>
+			<p>Press a control and choose what it does. Every controller keeps its own setup.</p>
+		</div>
+		<Image
+			src={shot('joystick')}
+			alt="The Joystick tab in the game’s settings, with a 3D picture of a stick and the job of each control beside it."
+			widths={[640, 1000, 1600]}
+			sizes="(max-width: 52rem) 100vw, 58vw"
+			quality={80}
+		/>
 	</div>
 </section>
 
@@ -42,24 +67,27 @@ import { controls, site } from '../data/game';
 		grid-template-columns: 1fr 1.5fr;
 		gap: 3rem clamp(2rem, 6vw, 6rem);
 	}
-	h3 {
-		margin-top: 2.5rem;
-	}
 	.need {
 		max-width: 48ch;
 		margin: 0.6rem 0 0;
 		color: var(--muted);
 	}
-	dl {
+	.lede ~ h3 {
+		margin-top: 2.5rem;
+	}
+	.groups {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 1rem 2rem;
-		align-content: start;
-		margin: 0;
+		gap: 2.75rem 2rem;
+	}
+	dl {
+		display: grid;
+		gap: 1rem;
+		margin: 1.25rem 0 0;
 	}
 	dl div {
 		display: grid;
-		grid-template-columns: 5.6rem 1fr;
+		grid-template-columns: 6.8rem 1fr;
 		align-items: center;
 		gap: 0.75rem;
 	}
@@ -70,8 +98,24 @@ import { controls, site } from '../data/game';
 	dd {
 		margin: 0;
 	}
-	@media (max-width: 64rem) {
-		dl {
+	.stick {
+		align-items: center;
+		margin-top: var(--section);
+	}
+	.stick h3 {
+		font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+		letter-spacing: -0.02em;
+	}
+	.stick p {
+		max-width: 48ch;
+		margin: 1.4rem 0 0;
+		color: var(--muted);
+	}
+	.stick :global(img) {
+		width: 100%;
+	}
+	@media (max-width: 75rem) {
+		.groups {
 			grid-template-columns: 1fr;
 		}
 	}

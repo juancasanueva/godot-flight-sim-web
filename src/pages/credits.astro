@@ -5,16 +5,18 @@ import {
 	dataCredits,
 	equipmentCredits,
 	licences,
+	materialCredits,
 } from '../data/credits';
 import { site } from '../data/game';
 
 const groups = [
 	{ title: 'Aircraft models', items: aircraftCredits },
 	{ title: 'Ships, weapons and equipment', items: equipmentCredits },
+	{ title: 'People, surfaces and lettering', items: materialCredits },
 ];
 ---
 
-<Base title={`Credits | ${site.name}`} description={`The 3D models and map data used in ${site.name}.`}>
+<Base title={`Credits | ${site.name}`} description={`The 3D models, people, surfaces, lettering and map data used in ${site.name}.`}>
 	<article class="wrap">
 		<h1>Credits</h1>
 		<p class="lede">
@@ -30,7 +32,8 @@ const groups = [
 						{group.items.map((item) => (
 							<li>
 								<p>
-									<a href={item.url}>{item.title}</a> by {item.author}
+									<a href={item.url}>{item.title}</a>
+									{item.author && ` by ${item.author}`}
 								</p>
 								<p class="meta">
 									{item.usedFor}. <a href={licences[item.licence]}>{item.licence}</a>

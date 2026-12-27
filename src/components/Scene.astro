@@ -1,0 +1,104 @@
+---
+// Full-screen footage with a large title and text along the bottom. The parent sets the height.
+import Clip from './Clip.astro';
+
+interface Props {
+	name: string;
+	still: string;
+	alt: string;
+	/** Horizontal focus, in percent, when a tall screen crops the sides. */
+	focus?: number;
+	/** Slides over the scene before it with a slanted edge. */
+	arrive?: boolean;
+	/** Height that the text takes on a tall screen, as a CSS length. The footage ends above it. */
+	floor?: string;
+}
+const { name, still, alt, focus, arrive = false, floor = '32%' } = Astro.props;
+---
+
+<div class:list={['card', { arrive }]} style={`--floor: ${floor}`}>
+	<Clip name={name} still={still} alt={alt} focus={focus} />
+	<div class="shade"></div>
+	<div class="text"><slot /></div>
+</div>
+
+<style>
+	.card {
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+		background: var(--night);
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgb(8 20 34 / 0.94), rgb(8 20 34 / 0.62) 26%, transparent 58%);
+	}
+	.text {
+		position: absolute;
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: 1fr minmax(18rem, 27rem);
+		align-items: end;
+		gap: 1rem clamp(2rem, 5vw, 5rem);
+		padding: 2rem var(--gutter) clamp(2rem, 5svh, 3.5rem);
+	}
+	.text > :global(:is(h2, h3)) {
+		font-size: clamp(3.4rem, 11.5vw, 12rem);
+		letter-spacing: -0.055em;
+		line-height: 0.84;
+		text-wrap: balance;
+	}
+	.text :global(p) {
+		margin: 0;
+	}
+	@media (max-width: 60rem) {
+		.text {
+			grid-template-columns: 1fr;
+		}
+		.text > :global(:is(h2, h3)) {
+			font-size: clamp(3.2rem, 17vw, 7rem);
+		}
+	}
+	/* On a phone the footage ends above the text, so more of it is visible. */
+	@media (max-aspect-ratio: 9/10) {
+		.card :global(.clip) {
+			bottom: var(--floor);
+		}
+		.shade {
+			background: linear-gradient(
+				to top,
+				var(--night) var(--floor),
+				rgb(8 20 34 / 0.55) calc(var(--floor) + 12%),
+				transparent calc(var(--floor) + 28%)
+			);
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) and (min-height: 36rem) {
+		@supports (animation-timeline: view()) {
+			.arrive {
+				animation: arrive linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 0% entry 100%;
+			}
+			.text > :global(:is(h2, h3)) {
+				animation: rise linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 20% entry 100%;
+			}
+		}
+	}
+	@keyframes arrive {
+		from {
+			clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%);
+		}
+		to {
+			clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+		}
+	}
+	@keyframes rise {
+		from {
+			transform: translate3d(0, 45%, 0);
+		}
+	}
+</style>

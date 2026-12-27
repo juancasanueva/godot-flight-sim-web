@@ -1,0 +1,197 @@
+---
+import Clip from './Clip.astro';
+import Keys from './Keys.astro';
+import { pilots } from '../data/game';
+
+/** Medal colours from flight/missions/board.gd. */
+const metal = { bronze: '#ea9b70', silver: '#dce6f5', gold: '#ffbf52' };
+const place = { bronze: 3, silver: 2, gold: 1 };
+
+/** Horizontal focus for tall screens, in percent. Keeps the enemy fighter in frame. */
+const focus = 40;
+---
+
+<section id="dogfight" aria-labelledby="dogfight-title">
+	<div class="wrap">
+		<h2 id="dogfight-title">Four fighters hunt you</h2>
+		<p class="lede">
+			They come in two pairs, over any of the five cities. They fire their cannon up close and launch
+			missiles once they have you in their sights.
+		</p>
+	</div>
+	<!-- The combat display fills the corners of this footage, so no text lies over it. -->
+	<div class="window">
+		<Clip
+			name="dogfight"
+			still="dogfight"
+			alt="An F-16 drops flares under a missile alert while chasing a smoking Su-35 over the hills near San Francisco."
+			focus={focus}
+		/>
+	</div>
+	<div class="wrap">
+		<div class="enemy">
+			<p>Choose the pilots you face. Better ones react sooner, turn harder and aim better.</p>
+			<ul>
+				{
+					pilots.map((pilot) => (
+						<li style={`--metal: ${metal[pilot.medal]}`}>
+							<svg viewBox="0 0 24 36" width="28" height="42" aria-hidden="true">
+								<path d="M2 0h20l-4 14H6z" fill="currentColor" opacity="0.6" />
+								<circle cx="12" cy="24" r="12" fill="currentColor" />
+								<text x="12" y="28.5" text-anchor="middle">
+									{place[pilot.medal]}
+								</text>
+							</svg>
+							<h3>{pilot.name}</h3>
+							<p>
+								{pilot.jet}, for a <b>{pilot.medal}</b> medal
+							</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+		<div class="drill">
+			<div>
+				<h3>Shoot them down</h3>
+				<p>
+					Hold <Keys keys={['Space']} /> to fire the gun. Tap it to launch a missile when SHOOT appears.{' '}
+					<Keys keys={['Z']} /> changes the weapon and <Keys keys={['T']} /> picks the next target. You carry
+					four short-range and four long-range missiles. Only the Mirage 2000 flies unarmed.
+				</p>
+			</div>
+			<div>
+				<h3>Shake off missiles</h3>
+				<p>
+					WARNING on the display means an enemy is locking on to you. MISSILE ALERT and a fast warble mean a
+					missile is in the air.
+					Drop flares with <Keys keys={['X']} /> to fool heat seekers, and chaff with{' '}
+					<Keys keys={['Shift+X']} /> to fool radar missiles. You have 12 of each, in this mission only.
+				</p>
+			</div>
+			<div>
+				<h3>Fly a damaged jet</h3>
+				<p>
+					Heavy damage costs power and control. If the engine catches fire, hold the throttle at idle for three
+					seconds and the fire goes out. If the jet is lost, you have seven seconds to get out.
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	section {
+		position: relative;
+		overflow-x: clip;
+		/* Keeps the title clear of the pause button when a link jumps here. */
+		scroll-margin-top: 4.5rem;
+	}
+	h2 {
+		max-width: 9em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	.window {
+		position: relative;
+		height: min(56.25vw, 100svh);
+		margin-top: 3rem;
+		overflow: hidden;
+		background: var(--panel);
+	}
+	.enemy {
+		padding-block: clamp(2.5rem, 5vw, 4rem);
+	}
+	.enemy > p {
+		max-width: 58ch;
+		margin: 0;
+		color: var(--muted);
+		font-size: 1.1rem;
+	}
+	ul {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+		gap: 2rem clamp(1.5rem, 4vw, 4rem);
+		margin: 2.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0.5rem 1rem;
+	}
+	svg {
+		color: var(--metal);
+	}
+	text {
+		fill: var(--ink);
+		font-size: 13px;
+		font-weight: 700;
+	}
+	li h3 {
+		font-size: clamp(2rem, 4.4vw, 4.2rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	li p {
+		grid-column: 2;
+		margin: 0;
+		color: var(--muted);
+	}
+	li b {
+		color: var(--metal);
+	}
+	.drill {
+		padding-bottom: var(--section);
+	}
+	.drill > div {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 0.6rem clamp(2rem, 6vw, 6rem);
+		align-items: baseline;
+		padding-block: clamp(1.4rem, 2.4vw, 2rem);
+		border-top: 1px solid var(--line);
+	}
+	.drill h3 {
+		font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+		letter-spacing: -0.03em;
+	}
+	.drill p {
+		max-width: 62ch;
+		margin: 0;
+		color: var(--muted);
+		line-height: 1.8;
+	}
+	@media (max-width: 60rem) {
+		.window {
+			height: min(100vw, 62svh);
+		}
+	}
+	@media (max-width: 52rem) {
+		ul,
+		.drill > div {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.window {
+				animation: open linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 10% entry 100%;
+			}
+		}
+	}
+	@keyframes open {
+		from {
+			clip-path: inset(18% 24% 0 24% round 2rem);
+		}
+		to {
+			clip-path: inset(0 0 0 0 round 0);
+		}
+	}
+</style>

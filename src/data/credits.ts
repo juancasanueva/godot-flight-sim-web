@@ -1,5 +1,5 @@
 /**
- * Third-party assets and data in the game at commit f042953, compiled from the
+ * Third-party assets and data in the game at commit 8e7c7ee, compiled from the
  * credits in models/README.md and the scenery READMEs.
  *
  * The F-16, F/A-18F and Su-35 are not credited in the game repo. They were
@@ -10,12 +10,16 @@ export const licences = {
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
   'CC BY-NC-SA 4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  MIT: 'https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md',
+  'SIL OFL 1.1': 'https://openfontlicense.org',
 } as const;
 
 export interface ModelCredit {
   title: string;
   usedFor: string;
-  author: string;
+  /** Left out when the source publishes under its own name. */
+  author?: string;
   url: string;
   licence: keyof typeof licences;
 }
@@ -56,6 +60,14 @@ export const equipmentCredits: ModelCredit[] = [
   { title: 'QinetiQ Banshee Flight Military Drone', usedFor: 'Target drones', author: 'Muhamad Mirza Arrafi', url: sf + 'qinetiq-banshee-flight-military-drone-af7b7cdb9f524420a0e4f533388c8360', licence: 'CC BY 4.0' },
   { title: 'Strike Fighters tanks pack', usedFor: 'Target tanks', author: '42manako', url: sf + 'strike-fighters-tanks-pack-09d9e877167d4124adff9eb7b0410956', licence: 'CC BY-NC 4.0' },
   { title: 'T-22', usedFor: 'Target ships', author: 'ThomasBeerens', url: sf + 't-22-3e6572a1dcee4ab3b252a67a60d5d6f7', licence: 'CC BY-NC 4.0' },
+];
+
+/** People, scans and lettering, from "Hangar 07", "Pilots" and "Surfaces of the baked cockpits" in models/README.md. */
+export const materialCredits: ModelCredit[] = [
+  { title: 'Microsoft Rocketbox', usedFor: 'Pilot, ground crew and their recorded movement. © 2020 Microsoft', author: 'Microsoft', url: 'https://github.com/microsoft/Microsoft-Rocketbox', licence: 'MIT' },
+  { title: 'Poly Haven', usedFor: 'Hangar equipment, surfaces, hand tools and the airfield panorama', url: 'https://polyhaven.com', licence: 'CC0 1.0' },
+  { title: 'ambientCG', usedFor: 'Wear on the hangar vehicles, pilot gear and cockpits', url: 'https://ambientcg.com', licence: 'CC0 1.0' },
+  { title: 'Inter', usedFor: 'Cockpit lettering', url: 'https://rsms.me/inter/', licence: 'SIL OFL 1.1' },
 ];
 
 export interface DataCredit {

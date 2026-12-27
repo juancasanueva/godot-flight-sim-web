@@ -42,6 +42,7 @@ const home = import.meta.env.BASE_URL;
 				<a href={`${home}#cities`}>Cities</a>
 				<a href={`${home}#hangar`}>Hangar</a>
 				<a href={`${home}#missions`}>Missions</a>
+				<a href={`${home}#dogfight`}>Dogfight</a>
 				<a href={`${home}#controls`}>Controls</a>
 			</nav>
 		</header>
@@ -50,7 +51,7 @@ const home = import.meta.env.BASE_URL;
 		</main>
 		<footer>
 			<p>{site.name} is built with Godot 4.8.</p>
-			<p><a href={`${home.replace(/\/$/, '')}/credits/`}>Model and map credits</a></p>
+			<p><a href={`${home.replace(/\/$/, '')}/credits/`}>Credits and licences</a></p>
 		</footer>
 	</body>
 </html>
@@ -103,6 +104,17 @@ const home = import.meta.env.BASE_URL;
 		min-height: 44px;
 		color: var(--muted);
 		text-decoration: none;
+	}
+	/* Five links on one line, inside the page margins, from 320 px up. */
+	@media (max-width: 27rem) {
+		nav {
+			justify-content: space-between;
+			gap: 0.4rem;
+			width: 100%;
+		}
+		nav a {
+			font-size: 0.85rem;
+		}
 	}
 	nav a:hover {
 		color: var(--text);

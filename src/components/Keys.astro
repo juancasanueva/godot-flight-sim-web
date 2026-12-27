@@ -1,0 +1,32 @@
+---
+interface Props {
+	/** Each entry is one key, or a combination such as `Shift+X`. */
+	keys: string[];
+}
+const { keys } = Astro.props;
+---
+
+{
+	keys.map((key) => (
+		<span>
+			{key.split('+').map((part, i) => (
+				<>
+					{i > 0 && <i>+</i>}
+					<kbd>{part}</kbd>
+				</>
+			))}
+		</span>
+	))
+}
+
+<style>
+	span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		white-space: nowrap;
+	}
+	i {
+		font-style: normal;
+	}
+</style>

@@ -1,0 +1,61 @@
+---
+import Keys from './Keys.astro';
+import Scene from './Scene.astro';
+
+/** Horizontal focus for tall screens, in percent. Keeps the pilot in frame. */
+const focus = 47;
+const steps = ['Canopy off', 'Rocket seat', 'Parachute', 'Land or water'];
+---
+
+<section id="ejection" aria-labelledby="ejection-title">
+	<Scene
+		name="ejection"
+		still="ejection"
+		alt="A pilot in a rocket seat high above San Francisco, with the Golden Gate Bridge behind."
+		focus={focus}
+		floor="min(46%, 23.5rem)"
+		arrive
+	>
+		<h2 id="ejection-title">Eject</h2>
+		<div>
+			<p>
+				Hold <Keys keys={['Backspace']} /> for one second, in any flight. On a gamepad, press both sticks in
+				and hold them.
+			</p>
+			<ol>
+				{
+					steps.map((step, i) => (
+						<li>
+							<b aria-hidden="true">{i + 1}</b> {step}
+						</li>
+					))
+				}
+			</ol>
+			<p>In a two-seater, the back seat leaves first. Enemy pilots can bail out too.</p>
+		</div>
+	</Scene>
+</section>
+
+<style>
+	section {
+		height: 100vh;
+		height: 100svh;
+		min-height: 36rem;
+	}
+	/* Room for the tail of the j. */
+	h2 {
+		padding-bottom: 0.14em;
+	}
+	ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.2rem;
+		margin: 0.8rem 0;
+		padding: 0;
+		color: #c3d3e0;
+		list-style: none;
+	}
+	b {
+		color: var(--gold);
+	}
+</style>

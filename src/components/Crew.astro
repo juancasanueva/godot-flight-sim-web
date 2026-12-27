@@ -1,0 +1,93 @@
+---
+import Clip from './Clip.astro';
+import Keys from './Keys.astro';
+import { crew } from '../data/game';
+
+/** Horizontal focus, in percent, where the frame crops the sides. Keeps the crew in view. */
+const focus = 54;
+---
+
+<div class="crew">
+	<div class="window">
+		<Clip name="crew" still="crew" alt="Two ground crew at work beside an armed F-16 in the hangar, one at the wheel and one with a clipboard." focus={focus} />
+	</div>
+	<div class="text">
+		<h3>Five people get your jet ready</h3>
+		<p>
+			The hangar is photorealistic, from the hall to the hand tools. The ground crew
+			move with recorded human movement, while their hands and eyes follow the job.
+		</p>
+		<dl>
+			{
+				crew.map((person) => (
+					<div>
+						<dt>{person.role}</dt>
+						<dd>{person.job}</dd>
+					</div>
+				))
+			}
+		</dl>
+		<p>
+			Every jet has a pilot in a G-suit, helmet and oxygen mask. In the hangar, press <Keys keys={['U']} /> to
+			see the pilot and <Keys keys={['V']} /> to walk around at eye level.
+		</p>
+	</div>
+</div>
+
+<style>
+	.crew {
+		display: grid;
+		grid-template-columns: 1fr 1.35fr;
+		margin-top: var(--section);
+	}
+	.window {
+		position: relative;
+		/* On the right, so the pause button lies over the footage and not over the text. */
+		order: 1;
+		min-height: min(42rem, 90svh);
+		overflow: hidden;
+		background: var(--panel);
+	}
+	.text {
+		align-self: center;
+		padding: 1rem clamp(2rem, 5vw, 5rem) 1rem var(--gutter);
+	}
+	h3 {
+		font-size: clamp(2.1rem, 4.2vw, 4rem);
+		letter-spacing: -0.045em;
+		line-height: 0.98;
+	}
+	p {
+		max-width: 52ch;
+		margin: 1.4rem 0 0;
+		color: var(--muted);
+	}
+	dl {
+		margin: 1.6rem 0 0;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 7rem 1fr;
+		gap: 1rem;
+		padding-block: 0.45rem;
+	}
+	dt {
+		color: var(--gold);
+	}
+	dd {
+		margin: 0;
+	}
+	@media (max-width: 60rem) {
+		.crew {
+			grid-template-columns: 1fr;
+		}
+		.window {
+			order: 0;
+			height: min(100vw, 62svh);
+			min-height: 0;
+		}
+		.text {
+			padding: 2rem var(--gutter) 0;
+		}
+	}
+</style>
