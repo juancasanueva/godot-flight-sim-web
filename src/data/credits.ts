@@ -1,5 +1,5 @@
 /**
- * Third-party assets and data in the game at commit f29ec07, compiled from the
+ * Third-party assets and data in the game at commit bc9afbb, compiled from the
  * credits in models/README.md, flight/campaign/README.md and the scenery READMEs.
  *
  * The F-16, F/A-18F and Su-35 are not credited in the game repo. They were
@@ -56,6 +56,8 @@ export const equipmentCredits: ModelCredit[] = [
   { title: 'Missile & Bomb Collection - Fighter Jets - Free', usedFor: 'A-10 stores', author: 'bohmerang', url: sf + 'missile-bomb-collection-fighter-jets-free-d203b678424a43568703bf85ba680f47', licence: 'CC BY-NC-SA 4.0' },
   { title: 'F-16C BLK 52 SEAD Loadout', usedFor: 'F-16 pylons, tanks and pods', author: 'billsnavycareer', url: sf + 'f-16c-blk-52-sead-loadout-f0092ec4cb05448eafa5d7d8a27f5c78', licence: 'CC BY 4.0' },
   { title: 'GBU-24 Paveway III LGB', usedFor: 'F-4E stores', author: 'Jeyhun1985', url: sf + 'gbu-24-paveway-iii-lgb-37a8bfd4ac6346ecb54690c6cabbcdc9', licence: 'CC BY 4.0' },
+  { title: 'Mirage 2000-5F with SAMP type 25', usedFor: 'M-2000 bombs and centre pylon', author: 'Jeyhun1985', url: sf + 'mirage-2000-5f-with-samp-type-25-02586a14267a4ddb9bf3e16cb5a7239c', licence: 'CC BY 4.0' },
+  { title: 'Dassault Mirage-5F', usedFor: 'M-2000 missiles', author: 'OUTPISTON', url: sf + 'dassault-mirage-5f-3327b63338eb4a93bd5892d565f5f5b3', licence: 'CC BY-NC-SA 4.0' },
   { title: 'F-4E Kurnass with AGM-62A Walleye I', usedFor: 'F-4E pylons and stores', author: 'Jeyhun1985', url: sf + 'f-4e-kurnass-with-agm-62a-walleye-i-1d523217d9a94884a1bab4d50995f361', licence: 'CC BY 4.0' },
   { title: 'QinetiQ Banshee Flight Military Drone', usedFor: 'Target drones', author: 'Muhamad Mirza Arrafi', url: sf + 'qinetiq-banshee-flight-military-drone-af7b7cdb9f524420a0e4f533388c8360', licence: 'CC BY 4.0' },
   { title: 'Strike Fighters tanks pack', usedFor: 'Target tanks', author: '42manako', url: sf + 'strike-fighters-tanks-pack-09d9e877167d4124adff9eb7b0410956', licence: 'CC BY-NC 4.0' },

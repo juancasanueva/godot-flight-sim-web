@@ -1,5 +1,5 @@
 /**
- * Facts about the game, taken from its source at commit f29ec07.
+ * Facts about the game, taken from its source at commit bc9afbb.
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
  * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR),

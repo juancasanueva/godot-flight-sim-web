@@ -50,7 +50,7 @@ Then open <http://localhost:4321>.
 | `scripts/film-game.mjs` | Records raw frames from the game, using the shots in `scripts/film/shots.json` |
 | `scripts/encode-film.mjs` | Turns raw game frames into the files above |
 
-The facts in `game.ts` come from the game's source code at commit `f29ec07`. Check them again when the game changes.
+The facts in `game.ts` come from the game's source code at commit `bc9afbb`. Check them again when the game changes.
 
 ## Update the footage
 
