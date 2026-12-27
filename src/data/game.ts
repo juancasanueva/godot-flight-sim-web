@@ -222,7 +222,7 @@ export const missions = [
     name: 'TOTAL WAR',
     kind: 'Campaign',
     brief:
-      'One long war for San Francisco Bay, with or without you. Take a seat in any flight, or plan a mission of your own.',
+      'One long war for San Francisco Bay, with or without you. Take a seat in a flight, or plan a mission of your own.',
   },
   {
     name: 'Dogfight',
