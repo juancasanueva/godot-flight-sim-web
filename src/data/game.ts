@@ -1,8 +1,9 @@
 /**
- * Facts about the game, taken from its source at commit 8e7c7ee.
+ * Facts about the game, taken from its source at commit f29ec07.
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
- * flight/missions/board.gd (missions), flight/dogfight/ and flight/ejection/ (combat),
+ * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR),
+ * flight/dogfight/ and flight/ejection/ (combat),
  * flight/director/service.gd (ground crew), flight/controls.gd (keys),
  * flight/main.gd (light and weather).
  */
@@ -219,9 +220,9 @@ export const missions = [
   },
   {
     name: 'TOTAL WAR',
-    kind: 'Solo defense',
+    kind: 'Campaign',
     brief:
-      'Defend San Francisco alone against Russian forces. Destroy 16 Su-35s, 24 tanks and 8 ships in 12 minutes.',
+      'One long war for San Francisco Bay, with or without you. Take a seat in any flight, or plan a mission of your own.',
   },
   {
     name: 'Dogfight',
@@ -230,6 +231,53 @@ export const missions = [
       'Shoot down four enemy fighters that hunt you. Better pilots turn harder and earn a better medal.',
   },
 ];
+
+/** The TOTAL WAR campaign, from flight/campaign/theatre.gd, roster.gd and screen/keys.gd. */
+export const campaign = {
+  /** Who holds the airfields when the war begins. */
+  airfields: [
+    { side: 'ours', title: 'You start with', names: ['NAS Alameda', 'Oakland International'] },
+    {
+      side: 'theirs',
+      title: 'The invasion starts with',
+      names: ['San Francisco International', 'San Carlos', 'Half Moon Bay'],
+    },
+  ],
+  /** Keys on the map, with the speed of the clock that each one sets. */
+  speeds: [
+    { key: '2', speed: '1x' },
+    { key: '3', speed: '5x' },
+    { key: '4', speed: '30x' },
+    { key: '5', speed: '120x' },
+  ],
+  /** Keys in flight. A key that is hard to read also has its name. */
+  flight: [
+    { key: 'M', action: 'Open the war map. The flight waits.' },
+    { key: ',', name: 'comma', action: 'Send your wingmen at your target.' },
+    { key: '.', name: 'period', action: 'Call your wingmen back.' },
+  ],
+  /** Notes are verbatim from the game. */
+  levels: [
+    { name: 'Recruit', note: 'The invasion is thin and its pilots are green.' },
+    { name: 'Veteran', note: 'An even war. What you do decides it.' },
+    { name: 'Ace', note: 'Fresh regiments, the best pilots and more missiles.' },
+  ],
+  tasks: [
+    { title: 'Against aircraft', items: ['Combat air patrol', 'Fighter sweep', 'Escort', 'Interception'] },
+    {
+      title: 'Against the ground and ships',
+      items: [
+        'Suppression of air defences',
+        'Strike',
+        'Airfield attack',
+        'Close air support',
+        'Interdiction',
+        'Attack on ships',
+      ],
+    },
+    { title: 'With a camera', items: ['Reconnaissance'] },
+  ],
+};
 
 /** The enemy pilots of the Dogfight, from flight/dogfight/pilots.gd. */
 export const pilots = [
@@ -278,8 +326,8 @@ export const controls: { title: string; items: Control[] }[] = [
       { keys: ['Space'], action: 'Fire the gun or a missile' },
       { keys: ['Z'], action: 'Change weapon' },
       { keys: ['T'], action: 'Next target' },
-      { keys: ['X'], action: 'Flares, in the Dogfight' },
-      { keys: ['Shift+X'], action: 'Chaff, in the Dogfight' },
+      { keys: ['X'], action: 'Flares, in the Dogfight and TOTAL WAR' },
+      { keys: ['Shift+X'], action: 'Chaff, in the Dogfight and TOTAL WAR' },
     ],
   },
   {
@@ -295,7 +343,7 @@ export const controls: { title: string; items: Control[] }[] = [
     items: [
       { keys: ['U'], action: 'Change the time of day' },
       { keys: ['B'], action: 'Change the weather' },
-      { keys: ['M'], action: 'Open the flight map' },
+      { keys: ['M'], action: 'Open the flight map, or the war map in TOTAL WAR' },
       { keys: ['L'], action: 'Replay the last 20 seconds' },
       { keys: ['P'], action: 'Photo mode, where J saves the picture' },
       { keys: ['F2'], action: 'Settings and joystick' },

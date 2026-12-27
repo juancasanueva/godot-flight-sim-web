@@ -42,6 +42,7 @@ const home = import.meta.env.BASE_URL;
 				<a href={`${home}#cities`}>Cities</a>
 				<a href={`${home}#hangar`}>Hangar</a>
 				<a href={`${home}#missions`}>Missions</a>
+				<a href={`${home}#campaign`}>Campaign</a>
 				<a href={`${home}#dogfight`}>Dogfight</a>
 				<a href={`${home}#controls`}>Controls</a>
 			</nav>
@@ -105,8 +106,8 @@ const home = import.meta.env.BASE_URL;
 		color: var(--muted);
 		text-decoration: none;
 	}
-	/* Five links on one line, inside the page margins, from 320 px up. */
-	@media (max-width: 27rem) {
+	/* Six links on one line, inside the page margins. */
+	@media (max-width: 31rem) {
 		nav {
 			justify-content: space-between;
 			gap: 0.4rem;
@@ -114,6 +115,18 @@ const home = import.meta.env.BASE_URL;
 		}
 		nav a {
 			font-size: 0.85rem;
+		}
+	}
+	/* Below that, two low rows of three from 320 px up, which end above the title of the hero. */
+	@media (max-width: 24rem) {
+		nav {
+			display: grid;
+			grid-template-columns: repeat(3, auto);
+			gap: 0 1rem;
+		}
+		nav a {
+			min-height: 32px;
+			font-size: 1rem;
 		}
 	}
 	nav a:hover {

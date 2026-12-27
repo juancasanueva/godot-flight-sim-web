@@ -1,0 +1,483 @@
+---
+import { Image } from 'astro:assets';
+import Clip from './Clip.astro';
+import Keys from './Keys.astro';
+import { campaign } from '../data/game';
+import { shot } from '../data/shots';
+
+/** Horizontal focus of the attack for tall screens, in percent. */
+const focus = 45;
+const map = shot('campaign');
+const plan = shot('campaign-plan');
+const debrief = shot('campaign-debrief');
+---
+
+<section id="campaign" aria-labelledby="campaign-title">
+	<div class="wrap">
+		<h2 id="campaign-title">The war goes on without you</h2>
+		<p class="lede">
+			TOTAL WAR is one long campaign for San Francisco Bay. An invasion landed overnight, and the war runs by
+			its own clock. The front moves, flights take off and places change hands, whether you fly or not.
+		</p>
+	</div>
+
+	<!-- The map, the plan and the debrief are pages full of text, so they are never cropped. -->
+	<div class="window map">
+		<Clip
+			name="campaign"
+			still="campaign"
+			alt="The war map of San Francisco Bay at 120x, with the front line south of the city, and rings that show the reach of the missile batteries."
+			sizes="100vw"
+		/>
+	</div>
+	<div class="wrap">
+		<a class="full" href={map.src}>Open the map at full size</a>
+	</div>
+	<div class="wrap clock">
+		<p><Keys keys={['Space']} /> stops and starts the clock. At 120x, a whole day passes in 12 minutes.</p>
+		<dl>
+			{
+				campaign.speeds.map(({ key, speed }) => (
+					<div>
+						<dt>
+							<Keys keys={[key]} />
+						</dt>
+						<dd>{speed}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+
+	<div class="wrap goal">
+		<h3>Take every airfield they hold. Never lose Alameda.</h3>
+		<div class="sides">
+			{
+				campaign.airfields.map(({ side, title, names }) => (
+					<div class={side}>
+						<p>{title}</p>
+						<ul>
+							{names.map((name) => (
+								<li>{name}</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="wrap">
+		<div class="step">
+			<h3>Pick a flight or plan your own</h3>
+			<p>
+				Take a seat in a flight that has not left yet. Or plan a mission: choose the target, the task, the
+				squadron, the number of jets and the route. Drag the points of the route to change it.
+			</p>
+		</div>
+		<Image
+			class="page"
+			src={plan}
+			alt="The planning page, with the route of an airfield attack on San Carlos on the map, next to the targets, the squadrons and the height on the way."
+			widths={[800, 1280, 1920]}
+			sizes="(max-width: 60rem) 100vw, min(90vw, 1320px)"
+			quality={80}
+		/>
+		<a class="full" href={plan.src}>Open the plan at full size</a>
+	</div>
+
+	<div class="window attack">
+		<Clip
+			name="sortie"
+			still="sortie"
+			alt="An F-16 passes low over an enemy airfield by the bay, with guns on fire and a fuel tank exploding."
+			focus={focus}
+		/>
+	</div>
+	<div class="wrap">
+		<div class="step">
+			<h3>Go in low</h3>
+			<div>
+				<p>
+					The lower you fly, the less the air defences see. The S-400 reaches 14 km, but it sees nothing below
+					90 m. Your wingmen come with you.
+				</p>
+				<dl class="keys">
+					{
+						campaign.flight.map(({ key, name, action }) => (
+							<div>
+								<dt>
+									<Keys keys={[key]} /> {name}
+								</dt>
+								<dd>{action}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+		</div>
+	</div>
+
+	<div class="after">
+		<div>
+			<Image
+				class="page"
+				src={debrief}
+				alt="The debrief of a sortie that closed San Francisco International, graded Outstanding, with what happened in the war meanwhile."
+				widths={[800, 1280, 1920]}
+				sizes="(max-width: 60rem) 100vw, 66vw"
+				quality={80}
+			/>
+			<a class="full" href={debrief.src}>Open the debrief at full size</a>
+		</div>
+		<div class="text">
+			<h3>Come back to a war that moved on</h3>
+			<p>
+				Land and stop, or press <Keys keys={['F3']} /> and then <Keys keys={['Enter']} /> to hand the jet over.
+				The debrief grades your sortie and lists what happened in the war while you flew.
+			</p>
+			<p>
+				What you destroy stays destroyed until engineers repair it. The war is saved after every sortie.
+			</p>
+		</div>
+	</div>
+
+	<div class="wrap choice">
+		<h3>Choose how strong the invasion is</h3>
+		<ul>
+			{
+				campaign.levels.map(({ name, note }, level) => (
+					<li>
+						<svg viewBox="0 0 24 26" width="36" height="39" aria-hidden="true">
+							{[0, 1, 2].map((i) => (
+								<rect x={i * 9} y={14 - i * 7} width="6" height={12 + i * 7} class:list={{ on: i <= level }} />
+							))}
+						</svg>
+						<h4>{name}</h4>
+						<p>{note}</p>
+					</li>
+				))
+			}
+		</ul>
+		<div class="tasks">
+			<div>
+				<h3>Eleven tasks to fly</h3>
+				<p>
+					Your squadron can have any of the 18 jets. The Mirage 2000 carries no weapons, so it only flies
+					reconnaissance.
+				</p>
+			</div>
+			<dl>
+				{
+					campaign.tasks.map(({ title, items }) => (
+						<div>
+							<dt>{title}</dt>
+							{items.map((item) => (
+								<dd>{item}</dd>
+							))}
+						</div>
+					))
+				}
+			</dl>
+		</div>
+	</div>
+</section>
+
+<style>
+	section {
+		/* The colours of the two sides on the war map, from flight/campaign/screen/look.gd. */
+		--ours: #82ccf7;
+		--theirs: #f5786d;
+		position: relative;
+		overflow-x: clip;
+		/* Keeps the title clear of the pause button when a link jumps here. */
+		scroll-margin-top: 4.5rem;
+	}
+	h2 {
+		max-width: 9em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	h3 {
+		font-size: clamp(2.1rem, 4.2vw, 4rem);
+		letter-spacing: -0.045em;
+		line-height: 0.98;
+	}
+	p:not(.lede) {
+		margin: 0;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	dl,
+	dd {
+		margin: 0;
+	}
+	.window {
+		position: relative;
+		overflow: hidden;
+		background: var(--panel);
+	}
+	.map {
+		/* Whole at any width. Only a very wide, low window keeps it from filling the page. */
+		width: min(100%, 210svh);
+		aspect-ratio: 16 / 9;
+		margin: 3rem auto 0;
+	}
+	.attack {
+		height: min(56.25vw, 100svh);
+		margin-top: var(--section);
+	}
+	.clock {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem 3rem;
+		padding-block: 1.5rem;
+	}
+	.clock p {
+		color: var(--muted);
+	}
+	.clock dl {
+		display: flex;
+		gap: 1rem clamp(1.25rem, 3vw, 2.75rem);
+	}
+	.clock dl div {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.clock dd {
+		color: var(--gold);
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+	}
+	.goal {
+		padding-block: var(--section);
+	}
+	.goal h3 {
+		max-width: 14em;
+	}
+	.sides {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 2.5rem clamp(2rem, 6vw, 6rem);
+		margin-top: clamp(2rem, 4vw, 3.5rem);
+	}
+	.sides p {
+		padding-top: 0.9rem;
+		border-top: 4px solid var(--side);
+		color: var(--muted);
+	}
+	.sides li {
+		margin-top: 0.5rem;
+		color: var(--side);
+		font-size: clamp(1.6rem, 3.2vw, 3rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+	}
+	.ours {
+		--side: var(--ours);
+	}
+	.theirs {
+		--side: var(--theirs);
+	}
+	.step {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.2rem clamp(2rem, 6vw, 6rem);
+	}
+	.step p,
+	.text p,
+	.tasks p {
+		max-width: 58ch;
+		color: var(--muted);
+	}
+	section :global(.page) {
+		width: 100%;
+		background: var(--panel);
+	}
+	.step + :global(.page) {
+		margin-top: clamp(2rem, 4vw, 3rem);
+	}
+	.full {
+		display: none;
+	}
+	.attack + .wrap {
+		padding-block: clamp(2.5rem, 5vw, 4rem) var(--section);
+	}
+	.keys {
+		display: grid;
+		gap: 0.9rem;
+		margin-top: 1.8rem;
+	}
+	.keys div {
+		display: grid;
+		grid-template-columns: 7rem 1fr;
+		align-items: center;
+		gap: 1rem;
+	}
+	.keys dt {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--muted);
+	}
+	.after {
+		display: grid;
+		grid-template-columns: 66fr 34fr;
+		align-items: center;
+	}
+	.text {
+		padding: 0 var(--gutter) 0 clamp(2rem, 4vw, 4rem);
+	}
+	.text h3 {
+		font-size: clamp(2.1rem, 3.4vw, 3.6rem);
+	}
+	.text p:not(.lede) {
+		margin-top: 1.4rem;
+	}
+	.choice {
+		padding-block: var(--section);
+	}
+	.choice ul {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2rem clamp(1.5rem, 4vw, 4rem);
+		margin-top: clamp(2rem, 4vw, 3.5rem);
+	}
+	.choice li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-content: start;
+		align-items: end;
+		gap: 0.7rem 1rem;
+	}
+	h4 {
+		margin: 0;
+		font-size: clamp(1.8rem, 3.2vw, 3rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	rect {
+		fill: var(--line);
+	}
+	.on {
+		fill: var(--gold);
+	}
+	.choice li p {
+		grid-column: 1 / -1;
+		max-width: 34ch;
+		color: var(--muted);
+	}
+	.tasks {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 2rem clamp(2rem, 6vw, 6rem);
+		margin-top: clamp(3rem, 6vw, 5rem);
+		padding-top: clamp(2rem, 4vw, 3rem);
+		border-top: 1px solid var(--line);
+	}
+	.tasks h3 {
+		font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+		letter-spacing: -0.03em;
+	}
+	.tasks p:not(.lede) {
+		margin-top: 0.9rem;
+	}
+	.tasks dl {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+		gap: 2rem;
+	}
+	.tasks dt {
+		margin-bottom: 0.4rem;
+		color: var(--gold);
+	}
+	.tasks dd {
+		line-height: 1.9;
+	}
+	@media (max-width: 60rem) {
+		.attack {
+			height: min(100vw, 62svh);
+		}
+		.step,
+		.after,
+		.tasks {
+			grid-template-columns: 1fr;
+		}
+		.step + :global(.page) {
+			width: calc(100% + 2 * var(--gutter));
+			max-width: none;
+			margin-inline: calc(-1 * var(--gutter));
+		}
+		/* The words in these pictures are small here, so each one also opens on its own. */
+		.full {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+			margin-top: 0.4rem;
+		}
+		.after .full {
+			margin-left: var(--gutter);
+		}
+		.text {
+			padding: 1.6rem var(--gutter) 0;
+		}
+	}
+	@media (max-width: 40rem) {
+		.sides,
+		.choice ul,
+		.tasks dl {
+			grid-template-columns: 1fr;
+		}
+		/* Each speed goes under its key, so that the four of them fit. */
+		.clock dl {
+			justify-content: space-between;
+			width: 100%;
+		}
+		.clock dl div {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.35rem;
+		}
+		/* The tasks read as a sentence here, instead of a long column. */
+		.tasks dl {
+			gap: 1.2rem;
+		}
+		.tasks dt {
+			margin-bottom: 0;
+		}
+		.tasks dd {
+			display: inline;
+			line-height: 1.6;
+		}
+		.tasks dd:not(:last-child)::after {
+			content: ', ';
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.window {
+				animation: open linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 10% entry 100%;
+			}
+		}
+	}
+	@keyframes open {
+		from {
+			clip-path: inset(18% 24% 0 24% round 2rem);
+		}
+		to {
+			clip-path: inset(0 0 0 0 round 0);
+		}
+	}
+</style>

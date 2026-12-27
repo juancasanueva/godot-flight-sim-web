@@ -10,12 +10,14 @@ interface Props {
 	alt: string;
 	/** Horizontal focus, in percent, when a tall screen crops the sides. */
 	focus?: number;
+	/** Width of the still on the page, for a frame that is not as tall as the screen. */
+	sizes?: string;
 }
-const { name, still, alt, focus = 50 } = Astro.props;
+const { name, still, alt, focus = 50, sizes = 'max(100vw, 178svh)' } = Astro.props;
 ---
 
 <div class="clip" style={`--focus: ${focus}%`}>
-	<Image src={shot(still)} alt={alt} widths={[800, 1280, 1920]} sizes="max(100vw, 178svh)" quality={74} />
+	<Image src={shot(still)} alt={alt} widths={[800, 1280, 1920]} sizes={sizes} quality={74} />
 	<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={`${filmBase}/clips/${name}.mp4`}></video>
 </div>
 

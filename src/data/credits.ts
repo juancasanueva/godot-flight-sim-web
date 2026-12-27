@@ -1,6 +1,6 @@
 /**
- * Third-party assets and data in the game at commit 8e7c7ee, compiled from the
- * credits in models/README.md and the scenery READMEs.
+ * Third-party assets and data in the game at commit f29ec07, compiled from the
+ * credits in models/README.md, flight/campaign/README.md and the scenery READMEs.
  *
  * The F-16, F/A-18F and Su-35 are not credited in the game repo. They were
  * matched to their Sketchfab pages by download file name.
@@ -62,12 +62,17 @@ export const equipmentCredits: ModelCredit[] = [
   { title: 'T-22', usedFor: 'Target ships', author: 'ThomasBeerens', url: sf + 't-22-3e6572a1dcee4ab3b252a67a60d5d6f7', licence: 'CC BY-NC 4.0' },
 ];
 
-/** People, scans and lettering, from "Hangar 07", "Pilots" and "Surfaces of the baked cockpits" in models/README.md. */
+/**
+ * People, scans and lettering, from "Hangar 07", "Pilots", "Surfaces of the baked cockpits" and
+ * "Campaign" in models/README.md, and flight/campaign/README.md.
+ */
 export const materialCredits: ModelCredit[] = [
   { title: 'Microsoft Rocketbox', usedFor: 'Pilot, ground crew and their recorded movement. © 2020 Microsoft', author: 'Microsoft', url: 'https://github.com/microsoft/Microsoft-Rocketbox', licence: 'MIT' },
   { title: 'Poly Haven', usedFor: 'Hangar equipment, surfaces, hand tools and the airfield panorama', url: 'https://polyhaven.com', licence: 'CC0 1.0' },
-  { title: 'ambientCG', usedFor: 'Wear on the hangar vehicles, pilot gear and cockpits', url: 'https://ambientcg.com', licence: 'CC0 1.0' },
+  { title: 'ambientCG', usedFor: 'Wear on the hangar vehicles, pilot gear, cockpits, and campaign vehicles and installations', url: 'https://ambientcg.com', licence: 'CC0 1.0' },
   { title: 'Inter', usedFor: 'Cockpit lettering', url: 'https://rsms.me/inter/', licence: 'SIL OFL 1.1' },
+  { title: 'Barlow Condensed', usedFor: 'Lettering of the campaign map', author: 'The Barlow Project Authors', url: 'https://github.com/jpt/barlow', licence: 'SIL OFL 1.1' },
+  { title: 'IBM Plex Mono', usedFor: 'Numbers on the campaign map', author: 'IBM Corp.', url: 'https://github.com/IBM/plex', licence: 'SIL OFL 1.1' },
 ];
 
 export interface DataCredit {
@@ -78,9 +83,9 @@ export interface DataCredit {
 }
 
 export const dataCredits: DataCredit[] = [
-  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', usedFor: 'Buildings, roads, shorelines and trees in all five cities', notice: '© OpenStreetMap contributors, available under the Open Database License (ODbL).' },
+  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', usedFor: 'Buildings, roads, shorelines and trees in all five cities, and streets on the campaign map', notice: '© OpenStreetMap contributors, available under the Open Database License (ODbL).' },
   { name: 'OpenMapTiles and OpenFreeMap', url: 'https://openmaptiles.org/', usedFor: 'Map tiles in all five cities', notice: '© OpenMapTiles, data from OpenStreetMap contributors (ODbL). Tiles from OpenFreeMap.' },
-  { name: 'Terrain Tiles', url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md', usedFor: 'Elevation in all five cities', notice: 'United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.' },
+  { name: 'Terrain Tiles', url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md', usedFor: 'Elevation in all five cities, and the relief of the campaign map', notice: 'United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration.' },
   { name: 'USGS The National Map', url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer', usedFor: 'Aerial imagery of San Francisco and New York', notice: 'USDA, USGS The National Map: Orthoimagery. Data refreshed June 2024.' },
   { name: 'IGN Géoplateforme', url: 'https://cartes.gouv.fr/decouvrir/rechercher-une-donnee/', usedFor: 'Aerial imagery of Paris', notice: '© IGN, Géoplateforme.' },
   { name: 'Copernicus Sentinel-2', url: 'https://cds.climate.copernicus.eu/licences/ec-sentinel', usedFor: 'Satellite imagery of Rio de Janeiro and Cape Town', notice: 'Contains modified Copernicus Sentinel data 2026.' },
