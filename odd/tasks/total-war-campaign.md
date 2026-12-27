@@ -40,3 +40,5 @@ Game (never modify, never run in place): `/Users/juancasanueva/programming/godot
 - L9: Game commits `f29ec07..bc9afbb` arm the Mirage 2000. It still cannot fly suppression of air defences (skill 0 on radars, held by the game's `tests/campaign_air.gd`), so the page names that exception. The dogfight line about an unarmed Mirage is gone, and its two weapon models are credited.
 - L10 (user, verbatim): "I have updated the repo. and yes, redo the Mirage 200 hangar with weapons"
 - L11: The Mirage 2000 hangar turn is filmed again at game commit `bc9afbb` (36 frames, `spin-mirage`) and shows the jet with the game's default load. No other jet's pictures changed.
+- L12 (user, verbatim): "this is not correct in the page "The Mirage 2000 has no missile against radars, so it flies every task except suppression of air defences." change it"
+- L13: The line now says what the Mirage carries. The page no longer names suppression of air defences as its exception, and does not claim that it flies all eleven tasks: at `bc9afbb` the game still gives it 0 on that task (`flight/campaign/roster.gd:23`, `tests/campaign_air.gd:99`).
