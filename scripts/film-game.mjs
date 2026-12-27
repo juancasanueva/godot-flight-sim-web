@@ -1,6 +1,7 @@
 // Records raw frames from the game for encode-film.mjs.
 // Usage: node scripts/film-game.mjs <game folder> <raw folder> [shot ...]
-// Shots are the names in film/shots.json: hero, hero-m, sf, nyc, paris, rio, cape, ck-<aircraft>, spin-<aircraft>.
+// Shots are the names in film/shots.json: hero, hero-m, sf, nyc, paris, rio, cape, dogfight, ejection, crew,
+// joystick, hero-1730, ck-<aircraft>, spin-<aircraft>.
 // It works on a temporary copy with its own HOME, so the game folder and saved progress stay untouched.
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';

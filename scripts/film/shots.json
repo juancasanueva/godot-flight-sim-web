@@ -44,6 +44,19 @@
     {"t": 0.5, "p": [-16, 0, -425], "bank": -20, "cam": [24, 5, 17], "look": [-11, 0, -40]},
     {"t": 1, "p": [-40, 0, -850], "bank": -32, "cam": [19, 1, 27], "look": [-11, 0, -40]}
   ] },
+  "dogfight": { "city": "sf", "width": 1920, "height": 1080, "mode": "dogfight", "aircraft": "Falcon", "hour": 16.5, "fog": 0, "seed": 20, "skill": 1, "gap": 88, "reach": 900, "skip": 2964, "frames": 90, "count": 240, "still": 18 },
+  "ejection": { "city": "sf", "width": 1920, "height": 1080, "mode": "ejection", "aircraft": "Strike", "route": 1, "hour": 9.5, "fog": 0, "bank": 0, "speed": 130, "fov": 45, "pull": 38, "count": 264, "steps": 2, "still": 92,
+    "keys": [{ "t": 0, "cam": [-6.5, 4.0, 7.5], "look": [0, 0.3, -0.8] }, { "t": 0.246, "cam": [-6, 3.0, 6.4], "look": [0, 0.5, -0.4] }, { "t": 0.337, "cam": [-5.4, -0.3, 1.6], "look": [0, 0.2, 0] }, { "t": 0.418, "cam": [-6.6, -0.9, 5.6], "look": [0, 1, 0.5] }, { "t": 0.546, "cam": [-7.8, -1.3, 10.6], "look": [0.4, 3.4, 0.4] }, { "t": 0.682, "cam": [-7.6, -1.3, 10.6], "look": [0, 3.4, 0] }, { "t": 1, "cam": [-6.8, -1.3, 10], "look": [0, 3.3, 0] }] },
+  "crew": { "city": "sf", "width": 1920, "height": 1080, "mode": "crew", "aircraft": "Falcon", "clock": 6, "fov": 42, "count": 240, "keys": [
+    {"t": 0, "cam": [4.4, -0.55, 8.7], "look": [3.35, -0.8, 1]},
+    {"t": 0.5, "cam": [3.7, -0.75, 7.7], "look": [3.55, -0.85, 1]},
+    {"t": 1, "cam": [4.4, -0.55, 8.7], "look": [3.35, -0.8, 1]}
+  ] },
+  "joystick": { "city": "sf", "width": 1920, "height": 1080, "mode": "joystick", "hour": 17.5, "axes": [0.45, -0.35, -0.4], "button": 0, "frames": 90, "count": 1 },
+  "hero-1730": { "city": "sf", "width": 2560, "height": 1440, "aircraft": "Falcon", "hour": 17.5, "route": 0, "relative": 1, "sharp": 1, "count": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": 15, "cam": [21.2, 3.5, 11.8], "look": [-18.3, 0.5, -32.4]},
+    {"t": 1, "p": [0, 0, -20], "bank": 15, "cam": [21.2, 3.5, 11.8], "look": [-18.3, 0.5, -32.4]}
+  ] },
   "ck-falcon": { "city": "sf", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Falcon", "route": 1, "hour": 8.5, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
     {"t": 0, "p": [0, 0, 0], "bank": -14},
     {"t": 0.5, "p": [40, 0, -450], "bank": 12},

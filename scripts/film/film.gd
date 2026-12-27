@@ -43,6 +43,83 @@ class Orbit extends Node:
 
 var orbiter: Orbit
 
+# Drives a camera after the game has moved everything. `place` returns [eye, focus].
+class Rig extends Node:
+	var camera: Camera3D
+	var place: Callable
+	var lens := 45.0
+	func _init() -> void:
+		process_priority = 2000
+	func _process(_dt: float) -> void:
+		var view: Array = place.call()
+		camera.fov = lens
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		camera.global_position = view[0]
+		camera.look_at(view[1], Vector3.UP)
+
+# Flies the dogfight with the game's own Mouse Aim: point at the nearest bandit, close in and fire.
+class Ace extends Node:
+	var game
+	var shot: Dictionary
+	var target
+	var volley := 0.0
+	var admired := 0.0
+	func _init() -> void:
+		process_physics_priority = -10
+	func _physics_process(dt: float) -> void:
+		var plane = game.plane
+		var duel = game.missions.duel
+		var cannon = game.cannon
+		if target != null and target.destroyed < INF and admired < 4: # Watch it go down.
+			admired += dt
+			cannon.trigger(false)
+			return
+		if target == null or target.destroyed < INF:
+			target = null
+			admired = 0.0
+			for bandit in duel.bandits:
+				if bandit.destroyed == INF and (target == null or bandit.frame.origin.distance_to(plane.position)
+						< target.frame.origin.distance_to(plane.position)):
+					target = bandit
+		if target == null:
+			return
+		cannon.mode = cannon.Weapon.GUN
+		var gap: Vector3 = target.frame.origin - plane.position
+		var distance := gap.length()
+		var flight := distance / 870.0
+		var nose: Vector3 = -plane.attitude().z
+		# Where the rounds have to go: our own speed carries them along.
+		var lead: Vector3 = gap + (target.velocity - nose * plane.speed) * flight + Vector3.UP * 4.9 * flight * flight
+		var course: Vector3 = target.velocity.normalized()
+		var behind := course.dot(gap / distance)
+		var aim := lead
+		if course.dot(nose) < -.2 and distance < 1800: # Oncoming: pass to one side.
+			aim = lead + plane.attitude().y * 160.0
+		elif behind < .75 and distance > 200: # Cut in behind it before shooting.
+			aim = gap - course * minf(distance * .6, 450)
+		elif distance < float(shot.gap) * .6: # Stay out of its wake.
+			aim = lead + Vector3.DOWN * 25
+		game.mouse_aim.direction = aim.normalized()
+		var pace: float = target.speed + clampf((distance - float(shot.gap)) * .3, -70, 110)
+		if nose.angle_to(aim) > .5: # A slow jet turns tighter.
+			pace = minf(pace, 135)
+		plane.throttle = clampf((pace - 68.0) / 257.0, .1, 1.0)
+		var on := distance < float(shot.reach) and nose.angle_to(lead) < .03
+		volley = volley + dt if on else 0.0
+		cannon.trigger(on and fmod(volley, 1.3) < .8)
+		for missile in duel.threats.incoming():
+			if missile.place.distance_to(plane.position) < 1800:
+				duel.dispense(duel.Decoys.FLARE)
+				break
+
+# Stands in for a stick that is not plugged in.
+class DeskStick extends "res://flight/pilot/controller.gd":
+	func joy_name(_id: int) -> String:
+		return "CH FIGHTERSTICK USB"
+	func is_gamepad(_id: int) -> bool:
+		return true
+
 class Veil extends Node:
 	var game
 	var hide_jet := false
@@ -82,10 +159,13 @@ func run() -> void:
 	for raw in shots:
 		var shot := DEFAULTS.duplicate(true)
 		shot.merge(raw, true)
-		if shot.mode == "spin":
-			await spin(shot)
-		else:
-			await film(shot)
+		match shot.mode:
+			"spin": await spin(shot)
+			"dogfight": await dogfight(shot)
+			"ejection": await ejection(shot)
+			"crew": await crew(shot)
+			"joystick": await joystick(shot)
+			_: await film(shot)
 	viewport.queue_free()
 	await process_frame
 	await process_frame
@@ -106,12 +186,23 @@ func open_city() -> void:
 	game.settings.apply_scenery()
 	await process_frame
 
-func flight(s: Dictionary) -> void:
-	var cockpit: bool = s.mode == "cockpit"
+func dress(s: Dictionary) -> void:
 	if s.aircraft != game.effects.trim.airframe:
 		game._switch_aircraft(s.aircraft)
 	arm(game.loadout)
 	game.loadout.preview(game.jet)
+
+func light(s: Dictionary) -> void:
+	var sky = game.weather
+	sky.cycling = false
+	sky.set_weather(int(s.weather))
+	sky.set_hour(sky.solar_clock(float(s.hour)))
+	sky.env.volumetric_fog_enabled = int(s.fog) == 1
+	game.sync_lights()
+
+func flight(s: Dictionary) -> void:
+	var cockpit: bool = s.mode == "cockpit"
+	dress(s)
 	game.start(int(s.route), game.FLYING)
 	var plane = game.plane
 	if s.plane.size() == 4: # lon, lat, altitude, heading
@@ -123,13 +214,7 @@ func flight(s: Dictionary) -> void:
 	plane.pitch = deg_to_rad(float(s.pitch))
 	plane.throttle = float(s.throttle)
 	game.place_jet()
-
-	var sky = game.weather
-	sky.cycling = false
-	sky.set_weather(int(s.weather))
-	sky.set_hour(sky.solar_clock(float(s.hour)))
-	sky.env.volumetric_fog_enabled = int(s.fog) == 1
-	game.sync_lights()
+	light(s)
 
 	if veil == null:
 		veil = Veil.new()
@@ -144,6 +229,8 @@ func flight(s: Dictionary) -> void:
 		if s.orbit.size() == 2:
 			game.dragging = true
 			game.orbit = Vector2(s.orbit[0], s.orbit[1])
+	elif s.mode == "ejection": # The rig in ejection() holds the camera.
+		game.show_hud = false
 	else:
 		game.show_hud = false
 		game.cinema.photo = true
@@ -244,7 +331,7 @@ func film(s: Dictionary) -> void:
 	await settle(90)
 	var count := int(s.count)
 	for i in count:
-		var t := float(i) / (count - 1)
+		var t := float(i) / maxi(count - 1, 1)
 		pose(s, t, base, turn)
 		for k in int(s.steps):
 			await process_frame
@@ -330,3 +417,109 @@ func spin(s: Dictionary) -> void:
 	lift.show()
 	orbiter.on = false
 	print("Saved spin ", s.dir)
+
+func snap(view: Viewport, s: Dictionary, i: int) -> void:
+	for k in int(s.steps):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	view.get_texture().get_image().save_jpg(s.dir + "/%03d.jpg" % i, .96)
+
+# A whole fight in real time: `seed` fixes what the bandits do and `skip` is where the picture starts.
+func dogfight(s: Dictionary) -> void:
+	dress(s)
+	game.settings.values[game.settings.FLIGHT_CONTROLS] = game.settings.FlightMode.MOUSE_AIM
+	game.mouse_aim.set_process(false) # Leaves the pointer of whoever runs this alone.
+	game.missions.duel.seed = int(s.seed)
+	game.missions.board.skill = int(s.skill)
+	game.missions.launch(game.missions.Board.DUEL)
+	light(s)
+	await settle(int(s.frames))
+	var ace := Ace.new()
+	ace.game = game
+	ace.shot = s
+	game.add_child(ace)
+	game.set_physics_process(true)
+	for i in int(s.skip):
+		await process_frame
+	for i in int(s.count):
+		await snap(viewport, s, i)
+		if s.has("log"):
+			var duel = game.missions.duel
+			var b = ace.target
+			print("F %d t %.1f gap %d hits %s hull %d alert %s state %d y %d" % [i, game.cannon.rounds.elapsed,
+				b.frame.origin.distance_to(game.plane.position) if b else -1, str(duel.bandits.map(func(x): return x.hits.size())),
+				duel.hull.condition(game.cannon.rounds.elapsed), game.cannon.combat.alert, game.state, game.plane.position.y])
+	print("Saved dogfight ", s.dir)
+
+# The handle is pulled before frame `pull`. The camera keys are metres from the pilot, along the flight path.
+func ejection(s: Dictionary) -> void:
+	await flight(s)
+	var plane = game.plane
+	plane.speed = float(s.speed)
+	plane.throttle = (plane.speed - 68.0) / 257.0
+	var heading := Basis(Vector3.UP, plane.yaw)
+	var shown := {"t": 0.0}
+	var rig := Rig.new()
+	rig.camera = game.camera
+	rig.lens = float(s.fov)
+	rig.place = func() -> Array:
+		var out = game.ejection
+		var now: float = game.sortie_time()
+		var gone: bool = out.active and now >= out.escapes[0].start # In a two-seater the front seat waits its turn.
+		var p: Vector3 = out.escapes[0].pose(now).origin if gone else game.effects.trim.pilot.global_position
+		return [p + heading * track(s.keys, "cam", shown.t, true), p + heading * track(s.keys, "look", shown.t, true)]
+	game.add_child(rig)
+	await settle(60)
+	game.set_physics_process(true)
+	for i in int(s.count):
+		shown.t = float(i) / (int(s.count) - 1)
+		if i == int(s.pull):
+			game.ejection.handle(game, true, -plane.attitude().z * plane.speed, game.ejection.HOLD)
+		await snap(viewport, s, i)
+	print("Saved ejection ", s.dir)
+
+# The ground crew around the jet in the hangar. The camera keys are metres in the hangar; the floor is at -2.
+func crew(s: Dictionary) -> void:
+	game._open_hangar()
+	var room = game.hangar
+	arm(room.loadout)
+	room._pick(room.choices.find(s.aircraft))
+	room.loadout.preview(room.effects.get_parent())
+	room._select(3) # From here both walls stay in place.
+	room.stage.service.clock = float(s.clock)
+	room.effects.trim.pilot.visible = int(s.get("pilot", 0)) == 1
+	var shown := {"t": 0.0}
+	var rig := Rig.new()
+	rig.camera = room.camera
+	rig.lens = float(s.fov)
+	rig.place = func() -> Array:
+		return [track(s.keys, "cam", shown.t, true), track(s.keys, "look", shown.t, true)]
+	game.add_child(rig)
+	for i in 240:
+		await process_frame
+	for i in int(s.count):
+		shown.t = float(i) / (int(s.count) - 1)
+		await snap(room.screen, s, i)
+	print("Saved crew ", s.dir)
+
+# The Joystick tab of the settings with a stick in the hand.
+func joystick(s: Dictionary) -> void:
+	light(s)
+	game.pad = DeskStick.new()
+	game.prepare_overlay()
+	game.settings.open()
+	game.settings.switch(2)
+	for axis in s.axes.size():
+		var move := InputEventJoypadMotion.new()
+		move.device = 3
+		move.axis = axis
+		move.axis_value = s.axes[axis]
+		game._unhandled_input(move)
+	var press := InputEventJoypadButton.new()
+	press.device = 3
+	press.button_index = int(s.button)
+	press.pressed = true
+	game._unhandled_input(press)
+	await settle(int(s.frames))
+	await snap(viewport, s, 0)
+	print("Saved joystick ", s.dir)

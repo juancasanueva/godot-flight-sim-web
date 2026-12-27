@@ -1,9 +1,10 @@
 // Turns raw frames recorded from the game into the web files in public/film and src/assets/shots.
-// Usage: node scripts/encode-film.mjs <raw folder> [hero|clips|hangar ...]
-// Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, ck-<aircraft>, spin-<aircraft>.
+// Usage: node scripts/encode-film.mjs <raw folder> [hero|clips|stills|hangar ...]
+// Raw folder: hero, hero-m (NNN.jpg + mNNN.png jet mattes), sf, nyc, paris, rio, cape, dogfight, ejection, crew,
+// joystick, hero-1730, ck-<aircraft>, spin-<aircraft>.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -15,6 +16,7 @@ if (!raw) throw new Error('Pass the folder with the raw frames.');
 const wants = (part) => only.length === 0 || only.includes(part);
 const out = path.resolve('public/film');
 const shots = path.resolve('src/assets/shots');
+const listed = JSON.parse(await readFile(new URL('film/shots.json', import.meta.url), 'utf8'));
 const pad = (n, size) => String(n).padStart(size, '0');
 
 const pool = async (jobs) => {
@@ -52,8 +54,9 @@ if (wants('clips')) {
   await mkdir(path.join(out, 'clips'), { recursive: true });
   // A clip without new frames keeps the files it has.
   const cities = ['sf', 'nyc', 'paris', 'rio', 'cape'].filter((id) => existsSync(path.join(raw, id)));
+  const scenes = ['dogfight', 'ejection', 'crew'].filter((id) => existsSync(path.join(raw, id)));
   const cockpits = (await readdir(raw)).filter((name) => name.startsWith('ck-')).map((name) => name.slice(3));
-  const clips = [...cities.map((id) => [id, id, `city-${id}`]), ...cockpits.map((id) => [`ck-${id}`, `cockpit-${id}`, `cockpit-${id}`])];
+  const clips = [...cities.map((id) => [id, id, `city-${id}`]), ...scenes.map((id) => [id, id, id]), ...cockpits.map((id) => [`ck-${id}`, `cockpit-${id}`, `cockpit-${id}`])];
   for (const [from, name, still] of clips) {
     const input = path.join(raw, from, '%03d.jpg');
     const count = (await readdir(path.join(raw, from))).filter((file) => /^\d+\.jpg$/.test(file)).length;
@@ -61,7 +64,14 @@ if (wants('clips')) {
     // The last frames dissolve into the first ones, so the loop has no visible cut.
     const loop = `[0:v]split[a][b];[a]trim=start_frame=${fade},setpts=PTS-STARTPTS[body];[b]trim=end_frame=${fade},setpts=PTS-STARTPTS[head];[body][head]xfade=transition=fade:duration=${fade / 30}:offset=${(count - 2 * fade) / 30},scale=1600:900:flags=lanczos,format=yuv420p[v]`;
     await run('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', input, '-filter_complex', loop, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-movflags', '+faststart', path.join(out, 'clips', `${name}.mp4`)]);
-    await sharp(path.join(raw, from, `${pad(fade, 3)}.jpg`)).jpeg({ quality: 88 }).toFile(path.join(shots, `${still}.jpg`));
+    // The clip opens on the still, unless shots.json names a frame that tells more on its own.
+    await sharp(path.join(raw, from, `${pad(listed[from]?.still ?? fade, 3)}.jpg`)).jpeg({ quality: 88 }).toFile(path.join(shots, `${still}.jpg`));
+  }
+}
+
+if (wants('stills')) {
+  for (const id of ['joystick', 'hero-1730'].filter((id) => existsSync(path.join(raw, id)))) {
+    await sharp(path.join(raw, id, '000.jpg')).jpeg({ quality: 88 }).toFile(path.join(shots, `${id}.jpg`));
   }
 }
 
