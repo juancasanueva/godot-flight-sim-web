@@ -200,6 +200,14 @@ const count = cockpits.flatMap(({ jets }) => jets).length;
 			grid-auto-columns: minmax(0, 1fr);
 		}
 	}
+	/* All the cockpits share one row here, so the longest names need the full width of their thumbnail. */
+	@media (min-width: 75rem) and (max-width: 90rem) {
+		label > span {
+			padding-inline: 0;
+			font-size: 0.9rem;
+			text-align: center;
+		}
+	}
 	@media (max-width: 60rem) {
 		.window {
 			height: min(100vw, 62svh);

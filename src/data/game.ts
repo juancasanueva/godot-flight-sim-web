@@ -180,6 +180,10 @@ export const cockpits: Cockpit[] = [
     jets: ['mirage'],
     text: 'A green radar display among round dials on a black panel, with its labels in French.',
   },
+  {
+    jets: ['flagon'],
+    text: 'An oval windscreen, a gunsight that hangs from the bow, and a radar scope deep in a rubber hood.',
+  },
 ];
 
 /** Briefing text is verbatim from the in-game mission board. */
