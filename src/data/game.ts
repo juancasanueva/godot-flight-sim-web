@@ -219,16 +219,16 @@ export const missions = [
     brief: 'Fly through all eight gates in order. Cross each gate below 120 m above the terrain.',
   },
   {
-    name: 'TOTAL WAR',
-    kind: 'Campaign',
-    brief:
-      'One long war for San Francisco Bay, with or without you. Take a seat in a flight, or plan a mission of your own.',
-  },
-  {
     name: 'Dogfight',
     kind: 'Air combat',
     brief:
       'Shoot down four enemy fighters that hunt you. Better pilots turn harder and earn a better medal.',
+  },
+  {
+    name: 'TOTAL WAR',
+    kind: 'Campaign',
+    brief:
+      'One long war for San Francisco Bay, with or without you. Take a seat in a flight, or plan a mission of your own.',
   },
 ];
 
