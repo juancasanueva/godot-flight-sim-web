@@ -16,8 +16,8 @@ Game (never modify, never run in place): `/Users/juancasanueva/programming/godot
 
 ## Tasks
 
-- [x] T1 Footage and sound: S1-S5. Route: inline.
-- [x] T2 Page, data, credits, docs: S1-S8. Route: inline.
+- [x] T1 Footage and sound: S1-S5. Route: inline. Commit a93f8d4.
+- [x] T2 Page, data, credits, docs: S1-S8. Route: inline. Commit be4b614.
 - [x] T3 Fact check and browser check at desktop and phone sizes. Route: inline.
 
 ## Log
