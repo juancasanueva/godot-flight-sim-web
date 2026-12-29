@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Clip from './Clip.astro';
 import Keys from './Keys.astro';
-import { campaign } from '../data/game';
+import { aircraft, campaign } from '../data/game';
 import { shot } from '../data/shots';
 
 /** Horizontal focus of the attack for tall screens, in percent. */
@@ -16,8 +16,9 @@ const debrief = shot('campaign-debrief');
 	<div class="wrap">
 		<h2 id="campaign-title">The war goes on without you</h2>
 		<p class="lede">
-			TOTAL WAR is one long campaign for San Francisco Bay. An invasion landed overnight, and the war runs by
-			its own clock. The front moves, flights take off and places change hands, whether you fly or not.
+			TOTAL WAR is one long campaign for San Francisco, New York or Cape Town. An invasion landed overnight,
+			and the war runs by its own clock. The front moves, flights take off and places change hands, whether you
+			fly or not.
 		</p>
 	</div>
 
@@ -50,22 +51,47 @@ const debrief = shot('campaign-debrief');
 	</div>
 
 	<div class="wrap goal">
-		<h3>Take every airfield they hold. Never lose Alameda.</h3>
-		<div class="sides">
-			{
-				campaign.airfields.map(({ side, title, names }) => (
-					<div class={side}>
-						<p>{title}</p>
-						<ul>
-							{names.map((name) => (
-								<li>{name}</li>
-							))}
-						</ul>
-					</div>
-				))
-			}
-		</div>
+		<h3>Three cities, and a war in each</h3>
+		<p>
+			Take every airfield the invasion holds and the city is free. Each war has its own save, so you can fight
+			all three.
+		</p>
 	</div>
+	<ul class="theatres">
+		{
+			campaign.theatres.map(({ map, city, story, home, ours, theirs }) => (
+				<li>
+					<Image
+						src={shot(map)}
+						alt={`The war map of ${city} on the first morning, with your side in blue and the invasion in red.`}
+						widths={[480, 800, 1200]}
+						sizes="(max-width: 60rem) 100vw, 34vw"
+						quality={80}
+					/>
+					<a class="full" href={shot(map).src} aria-label={`Open the map of ${city} at full size`}>
+						Open the map at full size
+					</a>
+					<h4>{city}</h4>
+					<p>{story}</p>
+					<dl>
+						<div class="ours">
+							<dt>You start with</dt>
+							{ours.map((name) => (
+								<dd>{name}</dd>
+							))}
+						</div>
+						<div class="theirs">
+							<dt>They start with</dt>
+							{theirs.map((name) => (
+								<dd>{name}</dd>
+							))}
+						</div>
+					</dl>
+					<p class="home">Lose {home} and the war is over.</p>
+				</li>
+			))
+		}
+	</ul>
 
 	<div class="wrap">
 		<div class="step">
@@ -163,8 +189,9 @@ const debrief = shot('campaign-debrief');
 			<div>
 				<h3>Eleven tasks to fly</h3>
 				<p>
-					Your squadron can have any of the 18 jets. The Mirage 2000 carries its own air-to-air
-					missiles, and adds guided weapons or a camera pod when the task needs them.
+					Your squadron can have any of the {aircraft.length} jets. The Mirage 2000 carries its own air-to-air
+					missiles, and adds guided weapons or a camera pod when the task needs them. The Rafale M takes
+					Exocet missiles against ships.
 				</p>
 			</div>
 			<dl>
@@ -258,29 +285,65 @@ const debrief = shot('campaign-debrief');
 		letter-spacing: -0.03em;
 	}
 	.goal {
-		padding-block: var(--section);
+		padding-block: var(--section) clamp(2rem, 4vw, 3.5rem);
 	}
-	.goal h3 {
-		max-width: 14em;
+	.goal p {
+		max-width: 58ch;
+		margin-top: 1.2rem;
+		color: var(--muted);
 	}
-	.sides {
+	/* The three maps share the full width of the page, and their parts line up across the columns. */
+	.theatres {
 		display: grid;
-		grid-template-columns: 1fr 1.5fr;
-		gap: 2.5rem clamp(2rem, 6vw, 6rem);
-		margin-top: clamp(2rem, 4vw, 3.5rem);
+		grid-template-columns: repeat(3, 1fr);
+		grid-template-rows: auto auto auto auto auto;
+		gap: 0 2px;
+		padding-bottom: var(--section);
 	}
-	.sides p {
-		padding-top: 0.9rem;
+	.theatres li {
+		display: grid;
+		grid-row: span 5;
+		grid-template-rows: subgrid;
+		align-content: start;
+		min-width: 0;
+	}
+	.theatres :global(img) {
+		width: 100%;
+		background: var(--panel);
+	}
+	.theatres li > :not(:global(img)) {
+		margin-inline: clamp(1.25rem, 2.4vw, 2.5rem);
+	}
+	.theatres h4 {
+		margin-top: 1.5rem;
+	}
+	.theatres p {
+		max-width: 44ch;
+		color: var(--muted);
+	}
+	.theatres h4 + p {
+		margin-top: 0.8rem;
+	}
+	.theatres dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+		margin-top: 1.5rem;
+	}
+	.theatres dt {
+		padding-top: 0.6rem;
 		border-top: 4px solid var(--side);
 		color: var(--muted);
 	}
-	.sides li {
-		margin-top: 0.5rem;
+	.theatres dd {
+		margin-top: 0.35rem;
 		color: var(--side);
-		font-size: clamp(1.6rem, 3.2vw, 3rem);
 		font-weight: 700;
-		letter-spacing: -0.04em;
-		line-height: 1.1;
+		line-height: 1.35;
+	}
+	.theatres .home {
+		margin-top: 1.5rem;
+		color: var(--text);
 	}
 	.ours {
 		--side: var(--ours);
@@ -410,8 +473,19 @@ const debrief = shot('campaign-debrief');
 		}
 		.step,
 		.after,
-		.tasks {
+		.tasks,
+		.theatres {
 			grid-template-columns: 1fr;
+		}
+		.theatres {
+			grid-template-rows: none;
+			gap: 3.5rem;
+		}
+		.theatres li {
+			display: block;
+		}
+		.theatres li > :not(:global(img)) {
+			margin-inline: var(--gutter);
 		}
 		.step + :global(.page) {
 			width: calc(100% + 2 * var(--gutter));
@@ -433,7 +507,6 @@ const debrief = shot('campaign-debrief');
 		}
 	}
 	@media (max-width: 40rem) {
-		.sides,
 		.choice ul,
 		.tasks dl {
 			grid-template-columns: 1fr;

@@ -1,0 +1,210 @@
+---
+import Clip from './Clip.astro';
+import Keys from './Keys.astro';
+import { aircraft, limits } from '../data/game';
+
+const rows = limits.map((limit) => {
+	const jet = aircraft.find(({ id }) => id === limit.jet);
+	if (!jet) throw new Error(`Unknown aircraft: ${limit.jet}`);
+	return { ...limit, label: jet.label };
+});
+---
+
+<section id="realistic" aria-labelledby="realistic-title">
+	<div class="wrap">
+		<h2 id="realistic-title">Turn on realistic flight</h2>
+		<p class="lede">
+			The game starts in Arcade, which is easy to fly. Press <Keys keys={['F2']} /> and set Flight model to
+			Realistic, and each of the {aircraft.length} jets gets its own weight, wings, engines and limits.
+		</p>
+	</div>
+	<div class="window">
+		<Clip
+			name="turn"
+			still="turn"
+			alt="A hard turn over Rio de Janeiro in the cockpit of the Rafale M. The horizon stands upright, and the edges of the view go dark."
+		/>
+	</div>
+	<div class="wrap">
+		<div class="rules">
+			<div>
+				<h3>Hard turns darken your view</h3>
+				<p>
+					Above about 5 g, the view narrows and goes dark, and your pull gets weaker. Ease off and it comes back.
+				</p>
+			</div>
+			<div>
+				<h3>Speed is energy</h3>
+				<p>
+					Climbs and hard turns cost speed, and a dive gives it back. The last fifth of the throttle is the
+					afterburner.
+				</p>
+			</div>
+			<div>
+				<h3>The wings can stall</h3>
+				<p>
+					Pull too hard or fly too slowly and the jet shakes. Ease the stick forward and add power.
+				</p>
+			</div>
+		</div>
+		<table>
+			<caption>What six of the jets can do in Realistic</caption>
+			<thead>
+				<tr>
+					<th scope="col">Jet</th>
+					<th scope="col">Top speed</th>
+					<th scope="col">Highest altitude</th>
+					<th scope="col">Hardest turn</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					rows.map(({ label, mach, ceiling, g }) => (
+						<tr>
+							<th scope="row">{label}</th>
+							<td>Mach {mach}</td>
+							<td>{ceiling.toLocaleString('en')} m</td>
+							<td>{g} g</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+		<p class="note">
+			It works in every mission, on the carrier and in TOTAL WAR. Fuel, the weight of the weapons and spins are
+			not simulated.
+		</p>
+	</div>
+</section>
+
+<style>
+	section {
+		position: relative;
+		padding-bottom: var(--section);
+		overflow-x: clip;
+		/* Keeps the title clear of the pause button when a link jumps here. */
+		scroll-margin-top: 4.5rem;
+	}
+	h2 {
+		max-width: 9em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	.window {
+		position: relative;
+		height: min(56.25vw, 100svh);
+		margin-top: 3rem;
+		overflow: hidden;
+		background: var(--panel);
+	}
+	.rules {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2rem clamp(1.5rem, 4vw, 4rem);
+		padding-block: clamp(2.5rem, 5vw, 4rem);
+	}
+	h3 {
+		font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+		letter-spacing: -0.03em;
+	}
+	.rules p {
+		max-width: 44ch;
+		margin: 0.8rem 0 0;
+		color: var(--muted);
+	}
+	table {
+		width: 100%;
+		border-bottom: 1px solid var(--line);
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+	caption {
+		padding-bottom: 1rem;
+		color: var(--muted);
+		text-align: left;
+	}
+	th,
+	td {
+		padding: 0.7rem 1rem 0.7rem 0;
+		border-top: 1px solid var(--line);
+		text-align: left;
+	}
+	thead th {
+		color: var(--muted);
+		font-weight: 400;
+		vertical-align: bottom;
+	}
+	tbody th,
+	td {
+		font-size: clamp(1.05rem, 2.6vw, 2.2rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+	tbody th {
+		color: var(--gold);
+	}
+	th:last-child,
+	td:last-child {
+		padding-right: 0;
+	}
+	.note {
+		max-width: 58ch;
+		margin: 0;
+		padding-top: 1.2rem;
+		color: var(--muted);
+	}
+	@media (max-width: 60rem) {
+		.window {
+			height: min(100vw, 62svh);
+		}
+	}
+	@media (max-width: 52rem) {
+		.rules {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 30rem) {
+		th,
+		td {
+			padding-right: 0.5rem;
+		}
+		thead th {
+			font-size: 0.85rem;
+			line-height: 1.3;
+		}
+	}
+	/* Four columns inside the margins of the narrowest phones. */
+	@media (max-width: 23rem) {
+		th,
+		td {
+			padding-right: 0.35rem;
+		}
+		thead th {
+			font-size: 0.8rem;
+		}
+		tbody th,
+		td {
+			font-size: 0.92rem;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.window {
+				animation: open linear both;
+				animation-timeline: var(--in-view);
+				animation-range: entry 10% entry 100%;
+			}
+		}
+	}
+	@keyframes open {
+		from {
+			clip-path: inset(18% 24% 0 24% round 2rem);
+		}
+		to {
+			clip-path: inset(0 0 0 0 round 0);
+		}
+	}
+</style>

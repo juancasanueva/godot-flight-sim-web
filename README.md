@@ -1,6 +1,6 @@
 # Skyline Flight website
 
-The showcase site for **Skyline Flight**, a desktop flight simulator built in Godot 4.8, with 18 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
+The showcase site for **Skyline Flight**, a desktop flight simulator built in Godot 4.8, with 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
 
 ![An F-16 flying past the Golden Gate Bridge](src/assets/shots/hero-1730.jpg)
 
@@ -8,11 +8,13 @@ All the footage on the page was recorded from the game:
 
 - **Opening:** scrolling flies an F-16 under the Golden Gate and into downtown, from dawn to night.
 - **Cities:** full-screen video loops of the five cities.
-- **Cockpits:** a video loop from the pilot's seat of all 18 jets. The F-16 and Barak II share one.
-- **Hangar:** all 18 jets turn a full 360° by dragging or with a slider. Below it, a video loop shows the ground crew at work.
+- **Cockpits:** a video loop from the pilot's seat of all 19 jets. The F-16 and Barak II share one.
+- **Hangar:** all 19 jets turn a full 360° by dragging or with a slider. Below it, a video loop shows the ground crew at work.
 - **Missions:** the six missions and what each one asks for.
-- **Campaign:** the TOTAL WAR campaign for San Francisco Bay: its war map with the clock running, and how a sortie is planned, flown and graded.
+- **Campaign:** the TOTAL WAR campaign in San Francisco, New York and Cape Town: the war maps, one of them with the clock running, and how a sortie is planned, flown and graded.
 - **Dogfight:** a fight against enemy jets, the pilots you can choose to face, and how weapons, flares and damage work.
+- **Radio:** six calls to listen to, from the controller to the cockpit. Nothing plays until a visitor asks for it.
+- **Realistic flight:** a hard turn in the realistic flight model, and what six of the jets can do in it.
 - **Ejection:** the way out of any jet, from the seat to the parachute.
 - **Controls:** the keys to get started, and the page where you set up a joystick or gamepad.
 - **Credits:** a page with every author and licence.
@@ -41,16 +43,16 @@ Then open <http://localhost:4321>.
 
 | Path | Contents |
 | --- | --- |
-| `src/data/game.ts` | Cities, airports, aircraft, cockpits, missions, the campaign, enemy pilots, ground crew and controls |
-| `src/data/credits.ts` | Authors and licences of the models, people, surfaces, lettering and map data |
+| `src/data/game.ts` | Cities, airports, aircraft, cockpits, missions, the campaign, radio calls, flight limits, enemy pilots, ground crew and controls |
+| `src/data/credits.ts` | Authors and licences of the models, people, surfaces, lettering, voices and map data |
 | `src/data/film.ts` | Frame counts of the footage and the clock in the opening |
 | `src/components/` | The sections of the page, and the parts they share |
 | `src/assets/shots/` | Still pictures |
-| `public/film/` | Opening frames, video loops and hangar turns (about 100 MB) |
+| `public/film/` | Opening frames, video loops, hangar turns and radio calls (about 115 MB) |
 | `scripts/film-game.mjs` | Records raw frames from the game, using the shots in `scripts/film/shots.json` |
 | `scripts/encode-film.mjs` | Turns raw game frames into the files above |
 
-The facts in `game.ts` come from the game's source code at commit `bc9afbb`. Check them again when the game changes.
+The facts in `game.ts` come from the game's source code at commit `06482f6`. Check them again when the game changes.
 
 ## Update the footage
 
@@ -67,7 +69,7 @@ The encoder needs `ffmpeg` with `libx264`. Give it a folder of raw frames, and o
 
 ```sh
 node scripts/encode-film.mjs <raw-folder>
-node scripts/encode-film.mjs <raw-folder> hero clips stills hangar
+node scripts/encode-film.mjs <raw-folder> hero clips stills hangar radio
 ```
 
 City and cockpit clips without a raw folder keep their current files. The raw folder can contain:
@@ -77,8 +79,11 @@ City and cockpit clips without a raw folder keep their current files. The raw fo
 | `hero`, `hero-m` | `000.jpg`… for the wide and tall opening, plus `m000.png`… with the jet alone on a transparent background |
 | `sf`, `nyc`, `paris`, `rio`, `cape` | `000.jpg`… at 30 frames per second, for the cities |
 | `dogfight`, `ejection`, `crew` | `000.jpg`… at 30 frames per second, for the Dogfight, ejection and ground crew |
+| `turn` | `000.jpg`… at 30 frames per second, for the hard turn in the Realistic flight section |
 | `campaign`, `sortie` | `000.jpg`… at 30 frames per second, for the war map and the attack in the Campaign section |
 | `campaign-plan`, `campaign-debrief` | A single `000.jpg`, for the planning page and the debrief of the campaign |
+| `war-bay`, `war-york`, `war-cape` | A single `000.jpg`, for the war map of each city |
+| `radio` | `000.wav`… with one call each, in the order of `calls` in `scripts/film/shots.json` |
 | `joystick`, `hero-1730` | A single `000.jpg`, for the joystick page and the social preview |
 | `ck-<aircraft>` | `000.jpg`… at 30 frames per second, for the cockpits, for example `ck-falcon` |
 | `spin-<aircraft>` | `00.jpg`… for one full turn, for example `spin-falcon` |
@@ -97,6 +102,6 @@ Set `downloadUrl` in `src/data/game.ts` once the game has a download page. A "Do
 
 ## Credits and licences
 
-The aircraft and most other models in the footage were made by third parties under Creative Commons licences. **Many of them, including the F-16, allow non-commercial use only.** The people come from Microsoft Rocketbox, under the MIT licence. The full list is on the site's credits page and in [`src/data/credits.ts`](src/data/credits.ts).
+The aircraft and most other models in the footage were made by third parties under Creative Commons licences. **Many of them, including the F-16, allow non-commercial use only.** The people come from Microsoft Rocketbox, under the MIT licence. The voices on the radio are synthetic and were made with Kokoro-82M, under the Apache License 2.0. The full list is on the site's credits page and in [`src/data/credits.ts`](src/data/credits.ts).
 
 This repository does not have a licence of its own yet.

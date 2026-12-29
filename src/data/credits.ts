@@ -1,17 +1,20 @@
 /**
- * Third-party assets and data in the game at commit bc9afbb, compiled from the
- * credits in models/README.md, flight/campaign/README.md and the scenery READMEs.
+ * Third-party assets and data in the game at commit 06482f6, compiled from the
+ * credits in models/README.md, flight/campaign/README.md, flight/radio/README.md and the scenery READMEs.
  *
  * The F-16, F/A-18F and Su-35 are not credited in the game repo. They were
  * matched to their Sketchfab pages by download file name.
  */
 
 export const licences = {
+  'Apache License 2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
   'CC BY-NC-SA 4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
   MIT: 'https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md',
+  'MIT License': 'https://github.com/thewh1teagle/kokoro-onnx/blob/main/LICENSE',
   'SIL OFL 1.1': 'https://openfontlicense.org',
 } as const;
 
@@ -46,6 +49,7 @@ export const aircraftCredits: ModelCredit[] = [
   { title: 'Saab JAS 39 Gripen - Fighter Jet - Free', usedFor: 'JAS 39', author: 'bohmerang', url: sf + 'saab-jas-39-gripen-fighter-jet-free-03d4f4f0f7e94f469299ba7db4c707c4', licence: 'CC BY-NC-SA 4.0' },
   { title: 'Eurofighter Typhoon - Fighter Jet - Free', usedFor: 'EF-2000', author: 'bohmerang', url: sf + 'eurofighter-typhoon-fighter-jet-free-992bcc8987964ca09d55410330aa8579', licence: 'CC BY-NC-SA 4.0' },
   { title: 'Dassault Mirage 2000 - Fighter Jet - Free', usedFor: 'M-2000', author: 'bohmerang', url: sf + 'dassault-mirage-2000-fighter-jet-free-aca93654c4684c5282e723c5b2999f67', licence: 'CC BY-NC-SA 4.0' },
+  { title: 'Dassault Rafale M - Fighter Jet - Free', usedFor: 'Rafale M', author: 'bohmerang', url: sf + 'dassault-rafale-m-fighter-jet-free-0abf2465adb04bc8bc638688fa54ce21', licence: 'CC BY-NC-SA 4.0' },
 ];
 
 export const equipmentCredits: ModelCredit[] = [
@@ -57,7 +61,7 @@ export const equipmentCredits: ModelCredit[] = [
   { title: 'F-16C BLK 52 SEAD Loadout', usedFor: 'F-16 pylons, tanks and pods', author: 'billsnavycareer', url: sf + 'f-16c-blk-52-sead-loadout-f0092ec4cb05448eafa5d7d8a27f5c78', licence: 'CC BY 4.0' },
   { title: 'GBU-24 Paveway III LGB', usedFor: 'F-4E stores', author: 'Jeyhun1985', url: sf + 'gbu-24-paveway-iii-lgb-37a8bfd4ac6346ecb54690c6cabbcdc9', licence: 'CC BY 4.0' },
   { title: 'Mirage 2000-5F with SAMP type 25', usedFor: 'M-2000 bombs and centre pylon', author: 'Jeyhun1985', url: sf + 'mirage-2000-5f-with-samp-type-25-02586a14267a4ddb9bf3e16cb5a7239c', licence: 'CC BY 4.0' },
-  { title: 'Dassault Mirage-5F', usedFor: 'M-2000 missiles', author: 'OUTPISTON', url: sf + 'dassault-mirage-5f-3327b63338eb4a93bd5892d565f5f5b3', licence: 'CC BY-NC-SA 4.0' },
+  { title: 'Dassault Mirage-5F', usedFor: 'M-2000 and Rafale M missiles', author: 'OUTPISTON', url: sf + 'dassault-mirage-5f-3327b63338eb4a93bd5892d565f5f5b3', licence: 'CC BY-NC-SA 4.0' },
   { title: 'F-4E Kurnass with AGM-62A Walleye I', usedFor: 'F-4E pylons and stores', author: 'Jeyhun1985', url: sf + 'f-4e-kurnass-with-agm-62a-walleye-i-1d523217d9a94884a1bab4d50995f361', licence: 'CC BY 4.0' },
   { title: 'QinetiQ Banshee Flight Military Drone', usedFor: 'Target drones', author: 'Muhamad Mirza Arrafi', url: sf + 'qinetiq-banshee-flight-military-drone-af7b7cdb9f524420a0e4f533388c8360', licence: 'CC BY 4.0' },
   { title: 'Strike Fighters tanks pack', usedFor: 'Target tanks', author: '42manako', url: sf + 'strike-fighters-tanks-pack-09d9e877167d4124adff9eb7b0410956', licence: 'CC BY-NC 4.0' },
@@ -77,6 +81,14 @@ export const materialCredits: ModelCredit[] = [
   { title: 'IBM Plex Mono', usedFor: 'Numbers on the campaign map', author: 'IBM Corp.', url: 'https://github.com/IBM/plex', licence: 'SIL OFL 1.1' },
 ];
 
+/** The voices on the radio, from flight/radio/README.md. */
+export const voiceCredits: ModelCredit[] = [
+  { title: 'Kokoro-82M', usedFor: 'Speech model that made every voice. Nobody was recorded or imitated for the game', author: 'hexgrad', url: 'https://huggingface.co/hexgrad/Kokoro-82M', licence: 'Apache License 2.0' },
+  { title: 'kokoro-onnx', usedFor: 'Runs the speech model', author: 'thewh1teagle', url: 'https://github.com/thewh1teagle/kokoro-onnx', licence: 'MIT License' },
+  { title: 'Koniwa', usedFor: 'Part of the training data of Kokoro-82M', url: 'https://github.com/koniwa/koniwa', licence: 'CC BY 3.0' },
+  { title: 'SIWIS', usedFor: 'Part of the training data of Kokoro-82M', url: 'https://datashare.ed.ac.uk/handle/10283/2353', licence: 'CC BY 4.0' },
+];
+
 export interface DataCredit {
   name: string;
   url: string;
@@ -94,6 +106,7 @@ export const dataCredits: DataCredit[] = [
   { name: 'EOxCloudless', url: 'https://cloudless.eox.at', usedFor: 'Optional online imagery of Rio de Janeiro and Cape Town', notice: 'EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0.' },
   { name: 'DataSF', url: 'https://data.sfgov.org/d/3psu-pn9h', usedFor: 'San Francisco streets and building footprints', notice: 'City and County of San Francisco, Open Data Commons Public Domain Dedication and License.' },
   { name: 'OurAirports', url: 'https://ourairports.com/data/', usedFor: 'Runways in San Francisco, Paris, Rio de Janeiro and Cape Town', notice: 'Public domain.' },
+  { name: 'Royal Navy Research Archive', url: 'https://www.royalnavyresearcharchive.org.uk/FAA-Bases/Wingfield.htm', usedFor: 'Runways of Wingfield in Cape Town', notice: 'Historical record of the station.' },
   { name: 'FAA', url: 'https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/', usedFor: 'Runways in New York and around San Francisco Bay', notice: 'FAA NASR data of 26 November 2026, and FAA data via AirNav.' },
   { name: 'Omarchy Elsewhen', url: '', usedFor: 'Coastlines on the city picker globe', notice: 'Adapted from its world.json.' },
 ];

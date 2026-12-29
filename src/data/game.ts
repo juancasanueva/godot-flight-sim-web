@@ -1,8 +1,9 @@
 /**
- * Facts about the game, taken from its source at commit bc9afbb.
+ * Facts about the game, taken from its source at commit 06482f6.
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
- * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR),
+ * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR), flight/radio/ (voices),
+ * flight/airframe/envelope.gd (realistic flight),
  * flight/dogfight/ and flight/ejection/ (combat),
  * flight/director/service.gd (ground crew), flight/controls.gd (keys),
  * flight/main.gd (light and weather).
@@ -11,7 +12,7 @@
 export const site = {
   name: 'Skyline Flight',
   description:
-    'Fly and fight in 18 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A desktop flight simulator built in Godot 4.8, playable offline.',
+    'Fly and fight in 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A desktop flight simulator built in Godot 4.8, playable offline.',
   /** Set this to a public download page to switch on the download button. */
   downloadUrl: null as string | null,
 };
@@ -34,7 +35,7 @@ export const cities: City[] = [
     id: 'sf',
     name: 'San Francisco',
     region: 'California, United States',
-    text: 'Fly under the Golden Gate, follow the cable cars downtown, or launch from an aircraft carrier west of the bridge. All six missions can be flown here, five of them only here.',
+    text: 'Fly under the Golden Gate, follow the cable cars downtown, or launch from an aircraft carrier west of the bridge. All six missions can be flown here, four of them only here.',
     airports: [
       { code: 'KSFO', name: 'San Francisco' },
       { code: 'KOAK', name: 'Oakland' },
@@ -52,6 +53,8 @@ export const cities: City[] = [
       { code: 'KJFK', name: 'John F. Kennedy' },
       { code: 'KLGA', name: 'LaGuardia' },
       { code: 'KEWR', name: 'Newark Liberty' },
+      { code: 'KTEB', name: 'Teterboro' },
+      { code: 'KNOP', name: 'Floyd Bennett Field' },
     ],
   },
   {
@@ -84,6 +87,8 @@ export const cities: City[] = [
     airports: [
       { code: 'FACT', name: 'Cape Town International' },
       { code: 'FAYP', name: 'Ysterplaat' },
+      { code: 'FAWF', name: 'Wingfield' },
+      { code: 'FAYF', name: 'Youngsfield' },
     ],
   },
 ];
@@ -113,6 +118,7 @@ export const aircraft: Aircraft[] = [
   { id: 'gripen', label: 'JAS 39', name: 'Gripen' },
   { id: 'typhoon', label: 'EF-2000', name: 'Typhoon' },
   { id: 'mirage', label: 'M-2000', name: 'Mirage 2000' },
+  { id: 'rafale', label: 'Rafale M', name: 'Dassault Rafale' },
 ];
 
 export interface Cockpit {
@@ -191,9 +197,13 @@ export const cockpits: Cockpit[] = [
     jets: ['widow'],
     text: 'A pale blue-grey panel with two color displays, amber lines between them and a touchscreen behind the stick.',
   },
+  {
+    jets: ['rafale'],
+    text: 'A tall display between two touchscreens, the stick at your right hand, and the refuelling probe outside.',
+  },
 ];
 
-/** Briefing text is verbatim from the in-game mission board. */
+/** Briefing text is verbatim from the in-game mission board, except that TOTAL WAR names all three of its cities. */
 export const missions = [
   {
     name: 'Breakaway',
@@ -228,19 +238,37 @@ export const missions = [
     name: 'TOTAL WAR',
     kind: 'Campaign',
     brief:
-      'One long war for San Francisco Bay, with or without you. Take a seat in a flight, or plan a mission of your own.',
+      'One long war for San Francisco, New York or Cape Town, with or without you. Take a seat in any flight, or plan a mission of your own.',
   },
 ];
 
-/** The TOTAL WAR campaign, from flight/campaign/theatre.gd, roster.gd and screen/keys.gd. */
+/** The TOTAL WAR campaign, from flight/campaign/theatres/, roster.gd and screen/keys.gd. */
 export const campaign = {
-  /** Who holds the airfields when the war begins. */
-  airfields: [
-    { side: 'ours', title: 'You start with', names: ['NAS Alameda', 'Oakland International'] },
+  /** One war per city, with who holds the airfields when it begins. Losing `home` ends the war. */
+  theatres: [
     {
-      side: 'theirs',
-      title: 'The invasion starts with',
-      names: ['San Francisco International', 'San Carlos', 'Half Moon Bay'],
+      map: 'war-bay',
+      city: 'San Francisco',
+      story: 'The invasion landed at Montara. It holds the peninsula, Marin and Richmond.',
+      home: 'NAS Alameda',
+      ours: ['NAS Alameda', 'Oakland International'],
+      theirs: ['San Francisco International', 'San Carlos', 'Half Moon Bay'],
+    },
+    {
+      map: 'war-york',
+      city: 'New York',
+      story: 'The invasion landed on Coney Island and the Rockaways. It holds most of Queens and Brooklyn.',
+      home: 'Newark Liberty',
+      ours: ['Newark Liberty', 'Teterboro'],
+      theirs: ['John F. Kennedy', 'LaGuardia', 'Floyd Bennett Field'],
+    },
+    {
+      map: 'war-cape',
+      city: 'Cape Town',
+      story: 'The invasion landed in False Bay and on Robben Island. The mountains are yours, and radar cannot see through them.',
+      home: 'Ysterplaat',
+      ours: ['Ysterplaat', 'Wingfield'],
+      theirs: ['Cape Town International', 'Youngsfield'],
     },
   ],
   /** Keys on the map, with the speed of the clock that each one sets. */
@@ -285,6 +313,59 @@ export const pilots = [
   { name: 'Veterans', jet: 'Su-35', medal: 'silver' },
   { name: 'Aces', jet: 'Su-57', medal: 'gold' },
 ] as const;
+
+/**
+ * Calls of the radio, from flight/radio/script.py. The recordings are public/film/radio/<id>.m4a, made by the
+ * `radio` shot in scripts/film/shots.json, and `text` is word for word what each one says.
+ */
+export const calls = [
+  {
+    id: 'magic',
+    who: 'Magic',
+    text: 'Skyline 1, Magic, two bandits, bearing 040, 12 miles, coming at you.',
+    role: 'The AWACS controller finds the enemy for you. In TOTAL WAR, that takes one of your AWACS flights in the air.',
+  },
+  {
+    id: 'two',
+    who: 'Two',
+    text: 'Two, Fox two!',
+    role: 'Your wingmen in TOTAL WAR call their shots, answer your orders and warn you.',
+  },
+  {
+    id: 'back',
+    who: 'Back seat',
+    text: 'Missile! On our six!',
+    role: 'In a jet with two seats, someone looks behind you.',
+  },
+  {
+    id: 'bay',
+    who: 'Tower',
+    text: 'Skyline 1, Alameda Tower, wind calm, runway 13, cleared for take-off.',
+    role: 'Every airfield in the five cities has a tower that clears you to take off and land.',
+  },
+  {
+    id: 'paddles',
+    who: 'Paddles',
+    text: 'Got the three wire. Perfect trap!',
+    role: 'The landing signal officer guides you down to the aircraft carrier.',
+  },
+  {
+    id: 'cockpit',
+    who: 'Your jet',
+    text: 'Pull up! Pull up!',
+    role: 'The cockpit warns you about the ground, a fire and your last decoys.',
+  },
+];
+
+/** Limits in the realistic flight model, from flight/airframe/envelope.gd: Mach, metres and g. */
+export const limits = [
+  { jet: 'warthog', mach: 0.62, ceiling: 13700, g: 7.3 },
+  { jet: 'rafale', mach: 1.8, ceiling: 15300, g: 9 },
+  { jet: 'falcon', mach: 2, ceiling: 15500, g: 9 },
+  { jet: 'raptor', mach: 2.25, ceiling: 19800, g: 9 },
+  { jet: 'tomcat', mach: 2.3, ceiling: 16200, g: 6.5 },
+  { jet: 'eagle', mach: 2.4, ceiling: 18000, g: 9 },
+];
 
 /** Ground crew in the hangar, from flight/director/crew.gd and service.gd. */
 export const crew = [
@@ -345,6 +426,7 @@ export const controls: { title: string; items: Control[] }[] = [
       { keys: ['B'], action: 'Change the weather' },
       { keys: ['M'], action: 'Open the flight map, or the war map in TOTAL WAR' },
       { keys: ['L'], action: 'Replay the last 20 seconds' },
+      { keys: ['N'], action: 'Switch the radio off and on' },
       { keys: ['P'], action: 'Photo mode, where J saves the picture' },
       { keys: ['F2'], action: 'Settings and joystick' },
     ],

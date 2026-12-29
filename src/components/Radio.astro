@@ -1,0 +1,179 @@
+---
+import Keys from './Keys.astro';
+import { calls } from '../data/game';
+import { filmBase } from '../data/film';
+---
+
+<section id="radio" aria-labelledby="radio-title">
+	<div class="wrap">
+		<h2 id="radio-title">Hear who flies with you</h2>
+		<p class="lede">
+			Your wingmen, the controller, the towers and the carrier talk to you on the radio, with subtitles. Play a
+			call to hear it as it sounds in the game.
+		</p>
+		<ul>
+			{
+				calls.map(({ id, who, text, role }) => (
+					<li>
+						{/* The plain player is for visitors without JavaScript. The script swaps it for the button. */}
+						<audio controls preload="none" src={`${filmBase}/radio/${id}.m4a`} aria-label={`${who}: ${text}`} />
+						<button type="button" hidden aria-label={`Play ${who}: ${text}`} data-who={who}>
+							<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+								<path class="play" d="M7 4v16l13-8z" />
+								<path class="stop" d="M6 6h12v12H6z" />
+							</svg>
+						</button>
+						<div>
+							<h3>{who}</h3>
+							<blockquote>{text}</blockquote>
+						</div>
+						<p>{role}</p>
+					</li>
+				))
+			}
+		</ul>
+		<p class="note">
+			<Keys keys={['N']} /> switches the radio off and on. In the settings (<Keys keys={['F2']} />) you can also
+			choose voices without subtitles. The voices are synthetic: nobody was recorded or imitated.
+		</p>
+	</div>
+</section>
+
+<script>
+	const rows = [...document.querySelectorAll<HTMLLIElement>('#radio li')].map((row) => ({
+		row,
+		audio: row.querySelector('audio')!,
+		button: row.querySelector('button')!,
+	}));
+
+	for (const { row, audio, button } of rows) {
+		const label = button.getAttribute('aria-label')!;
+		const show = (on: boolean) => {
+			row.classList.toggle('on', on);
+			button.setAttribute('aria-label', on ? `Stop ${button.dataset.who}` : label);
+		};
+		audio.controls = false;
+		button.hidden = false;
+		button.addEventListener('click', () => {
+			const start = audio.paused;
+			// One call is on the air at a time, as in the game.
+			for (const other of rows) other.audio.pause();
+			if (!start) return;
+			audio.currentTime = 0;
+			audio.play().catch(() => show(false));
+		});
+		audio.addEventListener('play', () => show(true));
+		// Also fires at the end of the call.
+		audio.addEventListener('pause', () => show(false));
+	}
+</script>
+
+<style>
+	section {
+		padding-block: var(--section);
+	}
+	h2 {
+		max-width: 10em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	ul {
+		margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+		padding: 0;
+		border-bottom: 1px solid var(--line);
+		list-style: none;
+	}
+	li {
+		display: grid;
+		grid-template-columns: auto 1.9fr 1fr;
+		align-items: center;
+		gap: 0.8rem clamp(1.25rem, 3vw, 2.75rem);
+		padding: clamp(1.2rem, 2.2vw, 1.9rem) 0;
+		border-top: 1px solid var(--line);
+	}
+	audio {
+		width: 15rem;
+		max-width: 100%;
+	}
+	audio:not([controls]),
+	button[hidden] {
+		display: none;
+	}
+	button {
+		display: grid;
+		place-items: center;
+		width: 60px;
+		height: 60px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--panel);
+		color: var(--gold);
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--panel-hover);
+	}
+	path {
+		fill: currentColor;
+	}
+	.stop,
+	.on .play {
+		display: none;
+	}
+	.on .stop {
+		display: inline;
+	}
+	.on button {
+		background: var(--gold);
+		color: var(--ink);
+	}
+	h3 {
+		color: var(--gold);
+		font-size: 1rem;
+		font-weight: 400;
+	}
+	blockquote {
+		margin: 0.3rem 0 0;
+		font-size: clamp(1.45rem, 2.7vw, 2.5rem);
+		font-weight: 700;
+		letter-spacing: -0.035em;
+		line-height: 1.12;
+		text-wrap: balance;
+	}
+	li p {
+		max-width: 40ch;
+		margin: 0;
+		color: var(--muted);
+	}
+	.note {
+		max-width: 62ch;
+		margin: 0;
+		padding-top: 1.6rem;
+		color: var(--muted);
+		line-height: 1.9;
+	}
+	@media (max-width: 60rem) {
+		li {
+			grid-template-columns: auto 1fr;
+			align-items: start;
+		}
+		li p {
+			grid-column: 2;
+			max-width: 52ch;
+		}
+		li:has(audio[controls]) {
+			grid-template-columns: 1fr;
+		}
+		li:has(audio[controls]) p {
+			grid-column: 1;
+		}
+	}
+	@media (max-width: 30rem) {
+		button {
+			width: 48px;
+			height: 48px;
+		}
+	}
+</style>

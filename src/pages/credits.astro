@@ -6,6 +6,7 @@ import {
 	equipmentCredits,
 	licences,
 	materialCredits,
+	voiceCredits,
 } from '../data/credits';
 import { site } from '../data/game';
 
@@ -13,10 +14,11 @@ const groups = [
 	{ title: 'Aircraft models', items: aircraftCredits },
 	{ title: 'Ships, weapons and equipment', items: equipmentCredits },
 	{ title: 'People, surfaces and lettering', items: materialCredits },
+	{ title: 'Voices on the radio', items: voiceCredits },
 ];
 ---
 
-<Base title={`Credits | ${site.name}`} description={`The 3D models, people, surfaces, lettering and map data used in ${site.name}.`}>
+<Base title={`Credits | ${site.name}`} description={`The 3D models, people, surfaces, lettering, voices and map data used in ${site.name}.`}>
 	<article class="wrap">
 		<h1>Credits</h1>
 		<p class="lede">
