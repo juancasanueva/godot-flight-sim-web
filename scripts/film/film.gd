@@ -167,6 +167,8 @@ func run() -> void:
 			"joystick": await joystick(shot)
 			"war": await war_page(shot)
 			"sortie": await sortie(shot)
+			"turn": await hard_turn(shot)
+			"radio": await radio(shot)
 			_: await film(shot)
 	viewport.queue_free()
 	await process_frame
@@ -203,7 +205,7 @@ func light(s: Dictionary) -> void:
 	game.sync_lights()
 
 func flight(s: Dictionary) -> void:
-	var cockpit: bool = s.mode == "cockpit"
+	var cockpit: bool = s.mode in ["cockpit", "turn"]
 	dress(s)
 	game.start(int(s.route), game.FLYING)
 	var plane = game.plane
@@ -430,6 +432,7 @@ func snap(view: Viewport, s: Dictionary, i: int) -> void:
 func dogfight(s: Dictionary) -> void:
 	dress(s)
 	game.settings.values[game.settings.FLIGHT_CONTROLS] = game.settings.FlightMode.MOUSE_AIM
+	game.radio.mode = game.radio.SUBTITLES # Off in the other shots.
 	game.mouse_aim.set_process(false) # Leaves the pointer of whoever runs this alone.
 	game.missions.duel.seed = int(s.seed)
 	game.missions.board.skill = int(s.skill)
@@ -569,6 +572,9 @@ func war_page(s: Dictionary) -> void:
 			if s.has("view"):
 				screen.map.look(Rect2(s.view[0], s.view[1], s.view[2], s.view[3]), true)
 			screen.speed = int(s.speed)
+			if s.has("bare"): # Only the map, with its scale and its sources.
+				screen._buttons.hide()
+				screen.toasts.hide()
 		"plan":
 			screen.plan("work", load("res://flight/campaign/theatre.gd").index(s.target))
 			screen.map.show_route(screen.panel.plan.points, true)
@@ -578,6 +584,10 @@ func war_page(s: Dictionary) -> void:
 		await process_frame
 	for i in int(s.count):
 		await snap(viewport, s, i)
+	if s.has("bare"):
+		var zoom: float = float(viewport.size.x) / s.room[0]
+		var picture := Image.load_from_file(s.dir + "/000.jpg")
+		picture.get_region(Rect2i(Vector2i(screen.map.position * zoom), Vector2i(screen.map.size * zoom))).save_jpg(s.dir + "/000.jpg", .96)
 	print("Saved war ", s.dir, " ", command.war.clock)
 
 # A whole sortie before the report: out along the route, `bombs` on what stands at the target, and back to the runway
@@ -688,3 +698,76 @@ func sortie(s: Dictionary) -> void:
 	for i in int(s.count):
 		await snap(viewport, s, i)
 	print("Saved sortie ", s.dir, " kills ", command.sortie.ground.kills.map(func(k): return k.title), " state ", game.state)
+
+# A stick that is held where the shot wants it.
+class Hands extends "res://flight/pilot/controller.gd":
+	var held := Vector3.ZERO
+	func stick() -> Vector3:
+		return held
+
+# A hard turn in the realistic flight model, in real time. `moves` holds second, bank and pull: from there on the
+# stick stays there.
+func hard_turn(s: Dictionary) -> void:
+	game.settings.values[game.settings.FLIGHT_CONTROLS] = game.settings.FlightMode.RATE
+	game.settings.values[game.settings.FLIGHT_MODEL] = 1
+	game.settings.apply()
+	var hands := Hands.new()
+	game.pad = hands
+	await flight(s)
+	viewport.use_taa = false # TAA smears the moving head-up display.
+	viewport.msaa_3d = Viewport.MSAA_4X
+	var plane = game.plane
+	plane.speed = float(s.speed)
+	plane.throttle = float(s.throttle)
+	plane.position.y = float(s.rise)
+	plane.aero.settle(plane)
+	await settle(60)
+	game.set_physics_process(true)
+	for i in int(s.count):
+		for move in s.moves:
+			if i / 30.0 >= float(move[0]):
+				hands.held = Vector3(move[1], move[2], 0)
+		for k in int(s.steps):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var image := viewport.get_texture().get_image()
+		image.resize(image.get_width() / 2, image.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+		image.save_jpg(s.dir + "/%03d.jpg" % i, .96)
+		if s.has("log") and i % 15 == 0:
+			print("F %d load %.1f dark %.2f speed %d bank %d height %d mach %.2f state %d" % [i, plane.aero.load, plane.aero.blackout(),
+				plane.speed, rad_to_deg(plane.roll), plane.position.y, plane.aero.mach, game.state])
+	print("Saved turn ", s.dir)
+
+# Calls of the radio as the game puts them together, one sound file each. A piece can name its version: "splash#1".
+func radio(s: Dictionary) -> void:
+	for i in s.calls.size():
+		var who: String = s.calls[i][0]
+		var bank = game.radio.bank(who)
+		var air = game.radio.bank("static")
+		var clips: Array = [] if who == "cockpit" else [air.clips.open[0]]
+		var words := PackedStringArray()
+		for piece: String in s.calls[i][1]:
+			var id := piece.get_slice("#", 0)
+			var version := int(piece.get_slice("#", 1)) if "#" in piece else 0
+			clips.append(bank.clips[id][version])
+			words.append(bank.texts[id][version])
+		if who != "cockpit":
+			clips.append(air.clips.close[0])
+		var rate: int = clips[0].mix_rate
+		var sound := PackedByteArray()
+		for clip: AudioStreamWAV in clips:
+			assert(clip.mix_rate == rate)
+			var player := clip.instantiate_playback()
+			player.start()
+			var frames := player.mix_audio(AudioServer.get_mix_rate() / rate, int(clip.get_length() * rate))
+			var at := sound.size()
+			sound.resize(at + frames.size() * 2)
+			for k in frames.size():
+				sound.encode_s16(at + k * 2, clampi(int(frames[k].x * 32767), -32768, 32767))
+		var reel := AudioStreamWAV.new()
+		reel.format = AudioStreamWAV.FORMAT_16_BITS
+		reel.mix_rate = rate
+		reel.data = sound
+		reel.save_to_wav(s.dir + "/%03d.wav" % i)
+		print("Call ", i, " ", bank.title, ": ", " ".join(words), " ", snappedf(reel.get_length(), .01), " s, ", rate, " Hz")
+	print("Saved radio ", s.dir)

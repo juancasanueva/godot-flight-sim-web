@@ -1,7 +1,8 @@
 // Records raw frames from the game for encode-film.mjs.
 // Usage: node scripts/film-game.mjs <game folder> <raw folder> [shot ...]
 // Shots are the names in film/shots.json: hero, hero-m, sf, nyc, paris, rio, cape, dogfight, ejection, crew,
-// joystick, campaign, sortie, campaign-plan, campaign-debrief, hero-1730, ck-<aircraft>, spin-<aircraft>.
+// joystick, campaign, sortie, campaign-plan, campaign-debrief, war-bay, war-york, war-cape, turn, radio, hero-1730,
+// ck-<aircraft>, spin-<aircraft>. The radio shot is sound: one NNN.wav for each call.
 // It works on a temporary copy with its own HOME, so the game folder and saved progress stay untouched.
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -52,8 +53,8 @@ try {
       '--audio-driver', 'Dummy', '--fixed-fps', '60', '--path', copy, '-s', path.join(here, 'film.gd'),
       '--', `--city=${city}`, `--shots=${file}`, `--width=${width}`, `--height=${height}`,
     ]);
-    // Godot also exits with 0 after a script error, so count the frames.
-    const frames = (await readdir(dir)).filter((file) => /^\d+\.jpg$/.test(file)).length;
+    // Godot also exits with 0 after a script error, so count the frames, or the calls of the radio.
+    const frames = (await readdir(dir)).filter((file) => /^\d+\.(jpg|wav)$/.test(file)).length;
     if (frames !== shot.count) throw new Error(`${name}: ${frames} of ${shot.count} frames\n${log.slice(-3000)}`);
     console.log(`${name}: ${frames} frames`);
     // A busy graphics card can leave black frames in a shot that is otherwise complete.
