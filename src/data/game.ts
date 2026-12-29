@@ -1,5 +1,5 @@
 /**
- * Facts about the game, taken from its source at commit 06482f6.
+ * Facts about the game, taken from its source at commit da233a8 (v1.0.1).
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
  * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR), flight/radio/ (voices),
@@ -26,18 +26,20 @@ export interface Build {
 
 const repo = 'https://github.com/juancasanueva/godot-flight-sim/releases';
 
-/** The downloads, from the release notes and the files of v1.0.0 on GitHub. */
+const version = '1.0.1';
+
+/** The downloads, from the release notes and the files of this version on GitHub. */
 export const release: { version: string; page: string; files: string; builds: Build[] } = {
-  version: '1.0.0',
-  page: `${repo}/tag/v1.0.0`,
-  files: `${repo}/download/v1.0.0`,
+  version,
+  page: `${repo}/tag/v${version}`,
+  files: `${repo}/download/v${version}`,
   builds: [
     {
       system: 'Windows',
       needs: '64-bit Windows (x64)',
       parts: [
-        { file: 'Skyline-Flight-v1.0.0-windows-x86_64.zip.001', bytes: 1992294400 },
-        { file: 'Skyline-Flight-v1.0.0-windows-x86_64.zip.002', bytes: 1899286399 },
+        { file: `Skyline-Flight-v${version}-windows-x86_64.zip.001`, bytes: 1992294400 },
+        { file: `Skyline-Flight-v${version}-windows-x86_64.zip.002`, bytes: 1897475300 },
       ],
       steps:
         'Open the .zip.001 file with 7-Zip and extract everything, then run Skyline-Flight.exe. The game is not signed, so Windows may show a warning.',
@@ -46,8 +48,8 @@ export const release: { version: string; page: string; files: string; builds: Bu
       system: 'macOS',
       needs: 'macOS 13 or newer on Apple Silicon, macOS 11 or newer on Intel',
       parts: [
-        { file: 'Skyline-Flight-v1.0.0-macos-universal.dmg', bytes: 2097445638 },
-        { file: 'Skyline-Flight-v1.0.0-macos-universal.002.dmgpart', bytes: 1831696485 },
+        { file: `Skyline-Flight-v${version}-macos-universal.dmg`, bytes: 2097446291 },
+        { file: `Skyline-Flight-v${version}-macos-universal.002.dmgpart`, bytes: 1829856656 },
       ],
       steps: 'Open the .dmg file and drag Skyline Flight to Applications. The game is signed, and notarized by Apple.',
     },
@@ -55,12 +57,12 @@ export const release: { version: string; page: string; files: string; builds: Bu
       system: 'Linux',
       needs: '64-bit Linux (x86_64)',
       parts: [
-        { file: 'Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.001', bytes: 1992294400 },
-        { file: 'Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.002', bytes: 1894766787 },
+        { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.001`, bytes: 1992294400 },
+        { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.002`, bytes: 1892944382 },
       ],
       steps: 'Join and extract the two parts, then start the game:',
       commands: [
-        'cat Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.00? | tar -xz',
+        `cat Skyline-Flight-v${version}-linux-x86_64.tar.gz.00? | tar -xz`,
         './Skyline-Flight/Skyline-Flight.x86_64',
       ],
     },
@@ -282,7 +284,7 @@ export const missions = [
     name: 'Dogfight',
     kind: 'Air combat',
     brief:
-      'Shoot down four enemy fighters that hunt you. Better pilots turn harder and earn a better medal.',
+      'Fighters hunt you in waves of four, without end. Shoot down as many as you can before they get you.',
   },
   {
     name: 'TOTAL WAR',
@@ -476,6 +478,7 @@ export const controls: { title: string; items: Control[] }[] = [
       { keys: ['B'], action: 'Change the weather' },
       { keys: ['M'], action: 'Open the flight map, or the war map in TOTAL WAR' },
       { keys: ['L'], action: 'Replay the last 20 seconds' },
+      { keys: ['R'], action: 'Restart the flight. In the air, press it twice' },
       { keys: ['N'], action: 'Switch the radio off and on' },
       { keys: ['P'], action: 'Photo mode, where J saves the picture' },
       { keys: ['F2'], action: 'Settings and joystick' },

@@ -13,10 +13,10 @@ const focus = 40;
 
 <section id="dogfight" aria-labelledby="dogfight-title">
 	<div class="wrap">
-		<h2 id="dogfight-title">Four fighters hunt you</h2>
+		<h2 id="dogfight-title">Fighters hunt you, wave after wave</h2>
 		<p class="lede">
-			They come in two pairs, over any of the five cities. They fire their cannon up close and launch
-			missiles once they have you in their sights.
+			They come four at a time, over any of the five cities, until they shoot you down. They fire their cannon
+			up close and launch missiles once they have you in their sights.
 		</p>
 	</div>
 	<!-- The combat display fills the corners of this footage, so no text lies over it. -->
@@ -30,7 +30,10 @@ const focus = 40;
 	</div>
 	<div class="wrap">
 		<div class="enemy">
-			<p>Choose the pilots you face. Better ones react sooner, turn harder and aim better.</p>
+			<p>
+				Choose the pilots you face. Better ones react sooner, turn harder and aim better. Clear the first wave to
+				earn the medal.
+			</p>
 			<ul>
 				{
 					pilots.map((pilot) => (
@@ -53,12 +56,22 @@ const focus = 40;
 		</div>
 		<div class="drill">
 			<div>
+				<h3>Outlast the waves</h3>
+				<p>
+					Eight seconds after the last fighter of a wave falls, four more are on their way. Each wave you clear
+					refills your missiles, shells, flares and chaff, but the damage to your jet stays. The game saves your
+					best number of kills against each kind of pilot. For unlimited ammo, press <Keys keys={['Z']} /> on the
+					briefing. Those fights have best numbers of their own.
+				</p>
+			</div>
+			<div>
 				<h3>Shoot them down</h3>
 				<p>
 					Hold <Keys keys={['Space']} /> to fire the gun. Tap it to launch a missile when SHOOT appears.{' '}
-					<Keys keys={['Z']} /> changes the weapon and <Keys keys={['T']} /> picks the next target. In this
-					fight you carry four short-range and four long-range missiles. The display names them: AIM-9X and
-					AIM-120 on the F-16, MICA and Meteor on the Rafale M.
+					Every tap sends one more, even at a target that already has one on its way.{' '}
+					<Keys keys={['Z']} /> changes the weapon and <Keys keys={['T']} /> picks the next target. For each wave
+					you carry four short-range and four long-range missiles. The display names them: AIM-9X and AIM-120 on
+					the F-16, MICA and Meteor on the Rafale M.
 				</p>
 			</div>
 			<div>

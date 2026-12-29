@@ -99,7 +99,7 @@ The site is live at <https://skyline-flight-web.vercel.app>. Every push to `main
 
 ## Update the download
 
-The files and their sizes are in `release` in `src/data/game.ts`. After a new release of the game, change the version, the file names and the sizes there, and read its release notes for changes in how to install it.
+The files and their sizes are in `release` in `src/data/game.ts`. After a new release of the game, change the version and the sizes there, check that the file names still follow the same pattern, and read its release notes for changes in how to install or play it. If the display in flight changed, record the clips that show it again.
 
 ## Credits and licences
 
