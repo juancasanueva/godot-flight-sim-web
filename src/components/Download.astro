@@ -1,0 +1,162 @@
+---
+import Keys from './Keys.astro';
+import { release } from '../data/game';
+
+const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
+---
+
+<section id="download" aria-labelledby="download-title">
+	<div class="wrap">
+		<h2 id="download-title">Download the game</h2>
+		<p class="lede">
+			Version {release.version} for Windows, macOS and Linux. All five cities come with it, so you can play
+			offline. Each download has two parts: get both and keep them in the same folder.
+		</p>
+		<ul>
+			{
+				release.builds.map(({ system, needs, parts, steps, commands }) => (
+					<li>
+						<h3>{system}</h3>
+						<p>{needs}</p>
+						<div class="parts">
+							{parts.map(({ file, bytes }, i) => (
+								<a class="button" href={`${release.files}/${file}`} aria-label={`${system}, part ${i + 1} of 2, ${size(bytes)}`}>
+									<b>Part {i + 1}</b>
+									<span>{size(bytes)}</span>
+								</a>
+							))}
+						</div>
+						<div class="steps">
+							<p>{steps}</p>
+							{commands && <pre tabindex="0" aria-label={`Commands for ${system}`}><code>{commands.join('\n')}</code></pre>}
+						</div>
+					</li>
+				))
+			}
+		</ul>
+		<div class="need">
+			<h3>What you need</h3>
+			<div>
+				<p>
+					A desktop computer with a graphics card that supports Vulkan, Direct3D 12 or Metal, and about 5 GB of
+					disk space for the game.
+				</p>
+				<p>
+					The first launch can take a minute or two. If the game runs slowly, press <Keys keys={['K']} /> in
+					flight for lighter graphics.
+				</p>
+				<p>
+					The <a href={release.page}>release notes</a> also explain how to join the parts on Windows without
+					7-Zip, and have checksums for your files.
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	section {
+		padding-block: var(--section);
+	}
+	h2 {
+		max-width: 9em;
+		font-size: clamp(2.6rem, 8vw, 7.5rem);
+		letter-spacing: -0.045em;
+		line-height: 0.95;
+	}
+	p {
+		margin: 0;
+	}
+	.lede {
+		margin-top: 1.75rem;
+	}
+	/* The parts of each system line up across the columns. */
+	ul {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		grid-template-rows: repeat(4, auto);
+		gap: 0 clamp(1.5rem, 4vw, 4rem);
+		margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		min-width: 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+	li h3 {
+		font-size: clamp(2.1rem, 4.2vw, 4rem);
+		letter-spacing: -0.045em;
+		line-height: 0.98;
+	}
+	li p {
+		margin-top: 0.8rem;
+		color: var(--muted);
+	}
+	.parts {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2px;
+		margin-top: 1.5rem;
+	}
+	.button {
+		flex-wrap: wrap;
+		align-content: center;
+		gap: 0 0.7rem;
+		min-height: 60px;
+		padding: 0.6rem 1.1rem;
+		line-height: 1.3;
+	}
+	.button span {
+		font-weight: 400;
+	}
+	.steps p {
+		margin-top: 1.2rem;
+	}
+	pre {
+		margin: 1rem 0 0;
+		padding: 0.9rem 1rem;
+		background: var(--panel);
+		font-size: 0.85rem;
+		line-height: 1.6;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.need {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 0.8rem clamp(2rem, 6vw, 6rem);
+		align-items: baseline;
+		margin-top: clamp(2.5rem, 5vw, 4rem);
+		padding-top: clamp(1.4rem, 2.4vw, 2rem);
+		border-top: 1px solid var(--line);
+	}
+	.need h3 {
+		font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+		letter-spacing: -0.03em;
+	}
+	.need p {
+		max-width: 62ch;
+		color: var(--muted);
+	}
+	.need p + p {
+		margin-top: 0.8rem;
+	}
+	@media (max-width: 60rem) {
+		ul,
+		.need {
+			grid-template-columns: 1fr;
+		}
+		ul {
+			grid-template-rows: none;
+			gap: 2.75rem;
+		}
+		li {
+			display: block;
+		}
+	}
+</style>

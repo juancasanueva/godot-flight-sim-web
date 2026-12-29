@@ -1,6 +1,6 @@
 # Skyline Flight website
 
-The showcase site for **Skyline Flight**, a desktop flight simulator built in Godot 4.8, with 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
+The showcase site for **Skyline Flight**, a flight simulator for Windows, macOS and Linux built in Godot 4.8, with 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
 
 ![An F-16 flying past the Golden Gate Bridge](src/assets/shots/hero-1730.jpg)
 
@@ -17,6 +17,7 @@ All the footage on the page was recorded from the game:
 - **Realistic flight:** a hard turn in the realistic flight model, and what six of the jets can do in it.
 - **Ejection:** the way out of any jet, from the seat to the parachute.
 - **Controls:** the keys to get started, and the page where you set up a joystick or gamepad.
+- **Download:** the game for Windows, macOS and Linux, from its [releases on GitHub](https://github.com/juancasanueva/godot-flight-sim/releases).
 - **Credits:** a page with every author and licence.
 
 With reduced motion turned on, visitors get still pictures and can choose to play the videos. The page also works without JavaScript.
@@ -43,7 +44,7 @@ Then open <http://localhost:4321>.
 
 | Path | Contents |
 | --- | --- |
-| `src/data/game.ts` | Cities, airports, aircraft, cockpits, missions, the campaign, radio calls, flight limits, enemy pilots, ground crew and controls |
+| `src/data/game.ts` | The download, cities, airports, aircraft, cockpits, missions, the campaign, radio calls, flight limits, enemy pilots, ground crew and controls |
 | `src/data/credits.ts` | Authors and licences of the models, people, surfaces, lettering, voices and map data |
 | `src/data/film.ts` | Frame counts of the footage and the clock in the opening |
 | `src/components/` | The sections of the page, and the parts they share |
@@ -56,7 +57,7 @@ The facts in `game.ts` come from the game's source code at commit `06482f6`. Che
 
 ## Update the footage
 
-Recording needs macOS, Godot 4.8 and a copy of the game, which is in a private repository. Name the shots to redo, or leave them out to record everything. For example, to redo only the F-14 cockpit:
+Recording needs macOS, Godot 4.8 and a copy of [the game](https://github.com/juancasanueva/godot-flight-sim). Name the shots to redo, or leave them out to record everything. For example, to redo only the F-14 cockpit:
 
 ```sh
 node scripts/film-game.mjs <game-folder> <raw-folder> ck-tomcat
@@ -96,9 +97,9 @@ The raw frames are not in this repository.
 
 The site is live at <https://skyline-flight-web.vercel.app>. Every push to `main` deploys to production through the `skyline-flight-web` project on Vercel. If the address changes, update `site` in `astro.config.mjs`; link previews depend on it.
 
-## Add a download
+## Update the download
 
-Set `downloadUrl` in `src/data/game.ts` once the game has a download page. A "Download the game" button then appears at the top of the page.
+The files and their sizes are in `release` in `src/data/game.ts`. After a new release of the game, change the version, the file names and the sizes there, and read its release notes for changes in how to install it.
 
 ## Credits and licences
 

@@ -1,5 +1,4 @@
 ---
-import { site } from '../data/game';
 import { film, filmBase, heroClock } from '../data/film';
 
 const alt =
@@ -23,13 +22,9 @@ const alt =
 		</picture>
 		<canvas class="fill cut" aria-hidden="true"></canvas>
 		<div class="shade"></div>
-		{
-			site.downloadUrl && (
-				<div class="intro">
-					<a class="button" href={site.downloadUrl}>Download the game</a>
-				</div>
-			)
-		}
+		<div class="intro">
+			<a class="button" href="#download">Download the game</a>
+		</div>
 		<p class="beat" data-from="0.21" data-to="0.38">Go under the Golden Gate.</p>
 		<p class="beat" data-from="0.42" data-to="0.64">Roll over the bay.</p>
 		<p class="beat" data-from="0.78" data-to="1.1">Reach downtown after dark.</p>
@@ -53,7 +48,7 @@ const alt =
 	const cut = hero.querySelector<HTMLCanvasElement>('.cut')!;
 	const title = hero.querySelector<HTMLElement>('h1')!;
 	const dusk = hero.querySelector<HTMLElement>('.dusk')!;
-	const intro = hero.querySelector<HTMLElement>('.intro'); // only with a download link
+	const intro = hero.querySelector<HTMLElement>('.intro')!;
 	const time = hero.querySelector<HTMLElement>('.time')!;
 	const bar = hero.querySelector<HTMLElement>('.track i')!;
 	const cue = hero.querySelector<HTMLElement>('.cue')!;
@@ -160,10 +155,8 @@ const alt =
 		title.style.transform = `translate3d(0, ${-leave * 9}vh, 0) scale(${1 + leave * 0.35})`;
 		title.style.opacity = String(1 - clamp((leave - 0.45) / 0.5));
 		dusk.style.opacity = title.style.opacity;
-		if (intro) {
-			intro.style.opacity = String(1 - clamp((p - 0.04) / 0.1));
-			intro.style.visibility = p > 0.14 ? 'hidden' : 'visible';
-		}
+		intro.style.opacity = String(1 - clamp((p - 0.04) / 0.1));
+		intro.style.visibility = p > 0.14 ? 'hidden' : 'visible';
 		cue.style.opacity = String(1 - clamp(p / 0.06));
 		for (const beat of beats) {
 			const from = Number(beat.dataset.from);
@@ -207,7 +200,7 @@ const alt =
 		if (calm.matches) {
 			run++;
 			hero.classList.remove('rolling');
-			for (const node of [title, dusk, intro, ...beats]) node?.removeAttribute('style');
+			for (const node of [title, dusk, intro, ...beats]) node.removeAttribute('style');
 			return;
 		}
 		fit();

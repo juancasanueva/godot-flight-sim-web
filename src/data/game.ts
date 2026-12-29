@@ -12,9 +12,59 @@
 export const site = {
   name: 'Skyline Flight',
   description:
-    'Fly and fight in 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A desktop flight simulator built in Godot 4.8, playable offline.',
-  /** Set this to a public download page to switch on the download button. */
-  downloadUrl: null as string | null,
+    'Fly and fight in 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A flight simulator for Windows, macOS and Linux, built in Godot 4.8 and playable offline.',
+};
+
+export interface Build {
+  system: string;
+  needs: string;
+  /** Both parts are needed. GitHub takes no file as large as the whole game. */
+  parts: { file: string; bytes: number }[];
+  steps: string;
+  commands?: string[];
+}
+
+const repo = 'https://github.com/juancasanueva/godot-flight-sim/releases';
+
+/** The downloads, from the release notes and the files of v1.0.0 on GitHub. */
+export const release: { version: string; page: string; files: string; builds: Build[] } = {
+  version: '1.0.0',
+  page: `${repo}/tag/v1.0.0`,
+  files: `${repo}/download/v1.0.0`,
+  builds: [
+    {
+      system: 'Windows',
+      needs: '64-bit Windows (x64)',
+      parts: [
+        { file: 'Skyline-Flight-v1.0.0-windows-x86_64.zip.001', bytes: 1992294400 },
+        { file: 'Skyline-Flight-v1.0.0-windows-x86_64.zip.002', bytes: 1899286399 },
+      ],
+      steps:
+        'Open the .zip.001 file with 7-Zip and extract everything, then run Skyline-Flight.exe. The game is not signed, so Windows may show a warning.',
+    },
+    {
+      system: 'macOS',
+      needs: 'macOS 13 or newer on Apple Silicon, macOS 11 or newer on Intel',
+      parts: [
+        { file: 'Skyline-Flight-v1.0.0-macos-universal.dmg', bytes: 2097445638 },
+        { file: 'Skyline-Flight-v1.0.0-macos-universal.002.dmgpart', bytes: 1831696485 },
+      ],
+      steps: 'Open the .dmg file and drag Skyline Flight to Applications. The game is signed, and notarized by Apple.',
+    },
+    {
+      system: 'Linux',
+      needs: '64-bit Linux (x86_64)',
+      parts: [
+        { file: 'Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.001', bytes: 1992294400 },
+        { file: 'Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.002', bytes: 1894766787 },
+      ],
+      steps: 'Join and extract the two parts, then start the game:',
+      commands: [
+        'cat Skyline-Flight-v1.0.0-linux-x86_64.tar.gz.00? | tar -xz',
+        './Skyline-Flight/Skyline-Flight.x86_64',
+      ],
+    },
+  ],
 };
 
 export interface Airport {

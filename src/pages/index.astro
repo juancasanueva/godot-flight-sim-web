@@ -12,6 +12,7 @@ import Radio from '../components/Radio.astro';
 import Realistic from '../components/Realistic.astro';
 import Ejection from '../components/Ejection.astro';
 import Controls from '../components/Controls.astro';
+import Download from '../components/Download.astro';
 import Playback from '../components/Playback.astro';
 import { site } from '../data/game';
 import { shot } from '../data/shots';
@@ -36,5 +37,6 @@ const preview = await getImage({ src: shot('hero-1730'), width: 1200, format: 'j
 	<Realistic />
 	<Ejection />
 	<Controls />
+	<Download />
 	<Playback />
 </Base>
