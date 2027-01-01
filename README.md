@@ -1,6 +1,6 @@
 # Skyline Flight website
 
-The showcase site for **Skyline Flight**, a flight simulator for Windows, macOS and Linux built in Godot 4.8, with 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
+The showcase site for **Skyline Flight**, a flight simulator for Windows, macOS and Linux built in Godot 4.8, with 20 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town.
 
 ![An F-16 flying past the Golden Gate Bridge](src/assets/shots/hero-1730.jpg)
 
@@ -8,8 +8,8 @@ All the footage on the page was recorded from the game:
 
 - **Opening:** scrolling flies an F-16 under the Golden Gate and into downtown, from dawn to night.
 - **Cities:** full-screen video loops of the five cities.
-- **Cockpits:** a video loop from the pilot's seat of all 19 jets. The F-16 and Barak II share one.
-- **Hangar:** all 19 jets turn a full 360° by dragging or with a slider. Below it, a video loop shows the ground crew at work.
+- **Cockpits:** a video loop from the pilot's seat of all 20 jets. The F-16 and Barak II share one.
+- **Hangar:** all 20 jets turn a full 360° by dragging or with a slider. Below it, a video loop shows the ground crew at work.
 - **Missions:** the six missions and what each one asks for.
 - **Campaign:** the TOTAL WAR campaign in San Francisco, New York and Cape Town: the war maps, one of them with the clock running, and how a sortie is planned, flown and graded.
 - **Dogfight:** a fight against enemy jets, the pilots you can choose to face, and how weapons, flares and damage work.
@@ -99,7 +99,7 @@ The site is live at <https://skyline-flight-web.vercel.app>. Every push to `main
 
 ## Update the download
 
-The files and their sizes are in `release` in `src/data/game.ts`. After a new release of the game, change the version and the sizes there, check that the file names still follow the same pattern, and read its release notes for changes in how to install or play it. If the display in flight changed, record the clips that show it again.
+The files and their sizes are in `release` in `src/data/game.ts`. After a new release of the game, change the version and the sizes there, check that the number of parts and the pattern of the file names are still the same, and read its release notes for changes in how to install or play it. If the display in flight changed, record the clips that show it again.
 
 ## Credits and licences
 

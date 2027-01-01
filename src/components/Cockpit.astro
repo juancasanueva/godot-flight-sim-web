@@ -46,7 +46,7 @@ const count = cockpits.flatMap(({ jets }) => jets).length;
 				seats.map((seat, i) => (
 					<label>
 						<input type="radio" name="seat" value={seat.id} checked={i === 0} aria-label={`${seat.label} ${seat.name}`} />
-						<Image src={shot(seat.still)} alt="" widths={[200, 400]} sizes="(max-width: 75rem) 9rem, 7vw" quality={70} />
+						<Image src={shot(seat.still)} alt="" widths={[200, 400]} sizes="(max-width: 84rem) 9rem, 7vw" quality={70} />
 						<span aria-hidden="true">{seat.label}</span>
 					</label>
 				))
@@ -57,7 +57,7 @@ const count = cockpits.flatMap(({ jets }) => jets).length;
 		{
 			cockpitControls.map((control) => (
 				<div>
-					<dt>{control.keys ? <Keys keys={control.keys} /> : 'Click'}</dt>
+					<dt>{control.keys ? <Keys keys={control.keys} /> : control.mouse}</dt>
 					<dd>{control.action}</dd>
 				</div>
 			))
@@ -207,8 +207,8 @@ const count = cockpits.flatMap(({ jets }) => jets).length;
 	}
 	dl {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1.5rem clamp(2rem, 5vw, 5rem);
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1.5rem clamp(2rem, 4vw, 4rem);
 		margin-block: 2.5rem 0;
 	}
 	dt {
@@ -222,18 +222,23 @@ const count = cockpits.flatMap(({ jets }) => jets).length;
 		margin: 0.5rem 0 0;
 		color: var(--muted);
 	}
+	@media (max-width: 75rem) {
+		dl {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
 	@media (max-width: 52rem) {
 		dl {
 			grid-template-columns: 1fr;
 		}
 	}
-	@media (min-width: 75rem) {
+	@media (min-width: 84rem) {
 		fieldset {
 			grid-auto-columns: minmax(0, 1fr);
 		}
 	}
 	/* All the cockpits share one row here, so the longest names need the full width of their thumbnail. */
-	@media (min-width: 75rem) and (max-width: 90rem) {
+	@media (min-width: 84rem) and (max-width: 119rem) {
 		label > span {
 			padding-inline: 0;
 			font-size: 0.85rem;

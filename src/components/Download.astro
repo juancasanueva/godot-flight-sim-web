@@ -2,7 +2,7 @@
 import Keys from './Keys.astro';
 import { release } from '../data/game';
 
-const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
+const size = (bytes: number) => (bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`);
 ---
 
 <section id="download" aria-labelledby="download-title">
@@ -10,7 +10,8 @@ const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
 		<h2 id="download-title">Download the game</h2>
 		<p class="lede">
 			Version {release.version} for Windows, macOS and Linux. All five cities come with it, so you can play
-			offline. Each download has two parts: get both and keep them in the same folder.
+			offline. Each download comes in parts, two for macOS and three for Windows and Linux. Get all the parts for
+			your system and keep them in the same folder.
 		</p>
 		<ul>
 			{
@@ -20,7 +21,7 @@ const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
 						<p>{needs}</p>
 						<div class="parts">
 							{parts.map(({ file, bytes }, i) => (
-								<a class="button" href={`${release.files}/${file}`} aria-label={`${system}, part ${i + 1} of 2, ${size(bytes)}`}>
+								<a class="button" href={`${release.files}/${file}`} aria-label={`${system}, part ${i + 1} of ${parts.length}, ${size(bytes)}`}>
 									<b>Part {i + 1}</b>
 									<span>{size(bytes)}</span>
 								</a>
@@ -46,7 +47,7 @@ const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
 					flight for lighter graphics.
 				</p>
 				<p>
-					If you already have version 1.0.0, your settings, records and campaigns carry over. The{' '}
+					If you already have an earlier version, your settings, records and campaigns carry over. The{' '}
 					<a href={release.page}>release notes</a> say what is new. They also explain how to join the parts on
 					Windows without 7-Zip, and have checksums for your files.
 				</p>
@@ -102,7 +103,12 @@ const size = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 2px;
+		align-content: start;
 		margin-top: 1.5rem;
+	}
+	/* A third part gets a row of its own. */
+	.parts a:nth-child(3) {
+		grid-column: 1 / -1;
 	}
 	.button {
 		flex-wrap: wrap;

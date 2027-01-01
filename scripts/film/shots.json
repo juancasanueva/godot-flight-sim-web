@@ -163,6 +163,11 @@
     {"t": 0.5, "p": [40, 0, -450], "bank": 12},
     {"t": 1, "p": [0, 0, -900], "bank": -14}
   ] },
+  "ck-fishbed": { "city": "rio", "width": 3840, "height": 2160, "mode": "cockpit", "aircraft": "Fishbed", "route": 1, "hour": 15, "fog": 0, "relative": 1, "count": 180, "sharp": 1, "half": 1, "keys": [
+    {"t": 0, "p": [0, 0, 0], "bank": -14},
+    {"t": 0.5, "p": [40, 0, -450], "bank": 12},
+    {"t": 1, "p": [0, 0, -900], "bank": -14}
+  ] },
   "spin-falcon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Falcon", "count": 36, "steps": 4 },
   "spin-hornet": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Hornet", "count": 36, "steps": 4 },
   "spin-eagle": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Eagle", "count": 36, "steps": 4 },
@@ -181,5 +186,6 @@
   "spin-gripen": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Gripen", "count": 36, "steps": 4 },
   "spin-typhoon": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Typhoon", "count": 36, "steps": 4 },
   "spin-mirage": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Mirage", "count": 36, "steps": 4 },
-  "spin-rafale": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Rafale", "count": 36, "steps": 4 }
+  "spin-rafale": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Rafale", "count": 36, "steps": 4 },
+  "spin-fishbed": { "city": "sf", "width": 1600, "height": 900, "mode": "spin", "aircraft": "Fishbed", "count": 36, "steps": 4 }
 }

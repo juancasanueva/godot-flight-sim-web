@@ -1,5 +1,5 @@
 /**
- * Facts about the game, taken from its source at commit da233a8 (v1.0.1).
+ * Facts about the game, taken from its source at commit 57edc1b (v1.2.0).
  * Check against the game before editing: flight/airframe/aircraft.gd (aircraft),
  * flight/destinations/picker.gd (cities), scenery/**\/airports/sites.gd (airports),
  * flight/missions/board.gd (missions), flight/campaign/ (TOTAL WAR), flight/radio/ (voices),
@@ -12,13 +12,13 @@
 export const site = {
   name: 'Skyline Flight',
   description:
-    'Fly and fight in 19 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A flight simulator for Windows, macOS and Linux, built in Godot 4.8 and playable offline.',
+    'Fly and fight in 20 jets over San Francisco, New York, Paris, Rio de Janeiro and Cape Town. A flight simulator for Windows, macOS and Linux, built in Godot 4.8 and playable offline.',
 };
 
 export interface Build {
   system: string;
   needs: string;
-  /** Both parts are needed. GitHub takes no file as large as the whole game. */
+  /** All parts are needed. GitHub takes no file as large as the whole game. */
   parts: { file: string; bytes: number }[];
   steps: string;
   commands?: string[];
@@ -26,7 +26,7 @@ export interface Build {
 
 const repo = 'https://github.com/juancasanueva/godot-flight-sim/releases';
 
-const version = '1.0.1';
+const version = '1.2.0';
 
 /** The downloads, from the release notes and the files of this version on GitHub. */
 export const release: { version: string; page: string; files: string; builds: Build[] } = {
@@ -39,7 +39,8 @@ export const release: { version: string; page: string; files: string; builds: Bu
       needs: '64-bit Windows (x64)',
       parts: [
         { file: `Skyline-Flight-v${version}-windows-x86_64.zip.001`, bytes: 1992294400 },
-        { file: `Skyline-Flight-v${version}-windows-x86_64.zip.002`, bytes: 1897475300 },
+        { file: `Skyline-Flight-v${version}-windows-x86_64.zip.002`, bytes: 1992294400 },
+        { file: `Skyline-Flight-v${version}-windows-x86_64.zip.003`, bytes: 96759637 },
       ],
       steps:
         'Open the .zip.001 file with 7-Zip and extract everything, then run Skyline-Flight.exe. The game is not signed, so Windows may show a warning.',
@@ -48,8 +49,8 @@ export const release: { version: string; page: string; files: string; builds: Bu
       system: 'macOS',
       needs: 'macOS 13 or newer on Apple Silicon, macOS 11 or newer on Intel',
       parts: [
-        { file: `Skyline-Flight-v${version}-macos-universal.dmg`, bytes: 2097446291 },
-        { file: `Skyline-Flight-v${version}-macos-universal.002.dmgpart`, bytes: 1829856656 },
+        { file: `Skyline-Flight-v${version}-macos-universal.dmg`, bytes: 2097456565 },
+        { file: `Skyline-Flight-v${version}-macos-universal.002.dmgpart`, bytes: 2023212095 },
       ],
       steps: 'Open the .dmg file and drag Skyline Flight to Applications. The game is signed, and notarized by Apple.',
     },
@@ -58,9 +59,10 @@ export const release: { version: string; page: string; files: string; builds: Bu
       needs: '64-bit Linux (x86_64)',
       parts: [
         { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.001`, bytes: 1992294400 },
-        { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.002`, bytes: 1892944382 },
+        { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.002`, bytes: 1992294400 },
+        { file: `Skyline-Flight-v${version}-linux-x86_64.tar.gz.003`, bytes: 92359421 },
       ],
-      steps: 'Join and extract the two parts, then start the game:',
+      steps: 'Join and extract the three parts, then start the game:',
       commands: [
         `cat Skyline-Flight-v${version}-linux-x86_64.tar.gz.00? | tar -xz`,
         './Skyline-Flight/Skyline-Flight.x86_64',
@@ -171,6 +173,7 @@ export const aircraft: Aircraft[] = [
   { id: 'typhoon', label: 'EF-2000', name: 'Typhoon' },
   { id: 'mirage', label: 'M-2000', name: 'Mirage 2000' },
   { id: 'rafale', label: 'Rafale M', name: 'Dassault Rafale' },
+  { id: 'fishbed', label: 'MiG-21bis', name: 'Fishbed' },
 ];
 
 export interface Cockpit {
@@ -252,6 +255,10 @@ export const cockpits: Cockpit[] = [
   {
     jets: ['rafale'],
     text: 'A tall display between two touchscreens, the stick at your right hand, and the refuelling probe outside.',
+  },
+  {
+    jets: ['fishbed'],
+    text: 'Turquoise all over, with a round bow, labels in Russian and a big black gunsight that has a table of figures taped to it.',
   },
 ];
 
@@ -414,6 +421,7 @@ export const limits = [
   { jet: 'warthog', mach: 0.62, ceiling: 13700, g: 7.3 },
   { jet: 'rafale', mach: 1.8, ceiling: 15300, g: 9 },
   { jet: 'falcon', mach: 2, ceiling: 15500, g: 9 },
+  { jet: 'fishbed', mach: 2.05, ceiling: 17800, g: 7 },
   { jet: 'raptor', mach: 2.25, ceiling: 19800, g: 9 },
   { jet: 'tomcat', mach: 2.3, ceiling: 16200, g: 6.5 },
   { jet: 'eagle', mach: 2.4, ceiling: 18000, g: 9 },
@@ -468,6 +476,7 @@ export const controls: { title: string; items: Control[] }[] = [
     items: [
       { keys: ['I'], action: 'Step into the cockpit' },
       { keys: ['J'], action: 'Lean in to the panel' },
+      { keys: ['Wheel'], action: 'Zoom in and out' },
       { keys: ['-', '='], action: 'Change the display page' },
     ],
   },
@@ -486,9 +495,10 @@ export const controls: { title: string; items: Control[] }[] = [
   },
 ];
 
-/** What you can do in every cockpit, from flight/cockpit/README.md. Without keys, it is a click. */
-export const cockpitControls: { keys?: string[]; action: string }[] = [
-  { action: 'Set switches and use the displays in flight. Point at a switch and a ring shows its name.' },
+/** What you can do in every cockpit, from flight/cockpit/README.md. */
+export const cockpitControls: { keys?: string[]; mouse?: string; action: string }[] = [
+  { mouse: 'Click', action: 'Set switches and use the displays in flight. Point at a switch and a ring shows its name.' },
+  { mouse: 'Mouse wheel', action: 'Zoom in to read an instrument up close, or out. J goes back to the usual view.' },
   {
     keys: ['J'],
     action: 'Lean in to read the panel, and back. If you steer with the mouse, this frees it for the switches.',

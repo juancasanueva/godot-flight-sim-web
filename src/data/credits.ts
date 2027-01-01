@@ -50,6 +50,7 @@ export const aircraftCredits: ModelCredit[] = [
   { title: 'Eurofighter Typhoon - Fighter Jet - Free', usedFor: 'EF-2000', author: 'bohmerang', url: sf + 'eurofighter-typhoon-fighter-jet-free-992bcc8987964ca09d55410330aa8579', licence: 'CC BY-NC-SA 4.0' },
   { title: 'Dassault Mirage 2000 - Fighter Jet - Free', usedFor: 'M-2000', author: 'bohmerang', url: sf + 'dassault-mirage-2000-fighter-jet-free-aca93654c4684c5282e723c5b2999f67', licence: 'CC BY-NC-SA 4.0' },
   { title: 'Dassault Rafale M - Fighter Jet - Free', usedFor: 'Rafale M', author: 'bohmerang', url: sf + 'dassault-rafale-m-fighter-jet-free-0abf2465adb04bc8bc638688fa54ce21', licence: 'CC BY-NC-SA 4.0' },
+  { title: '1972 MiG-21bis', usedFor: 'MiG-21bis', author: 'OUTPISTON', url: sf + '1972-mig-21bis-0fdbda95ec1a4121863fff5065c2fc51', licence: 'CC BY-NC-SA 4.0' },
 ];
 
 export const equipmentCredits: ModelCredit[] = [
